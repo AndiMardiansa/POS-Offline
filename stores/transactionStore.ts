@@ -5,6 +5,7 @@ export interface CartItem {
   product_id: number;
   product_name: string;
   product_price: number;
+  product_stock: number;
   quantity: number;
   subtotal: number;
 }
@@ -35,7 +36,7 @@ interface TransactionState {
   transactions: Transaction[];
   loading: boolean;
   hasMore: boolean;
-  addToCart: (product: { id: number; name: string; price: number }) => void;
+  addToCart: (product: { id: number; name: string; price: number; stock: number }) => void;
   updateQuantity: (productId: number, quantity: number) => void;
   removeFromCart: (productId: number) => void;
   clearCart: () => void;
@@ -54,6 +55,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     const existing = cart.find((item) => item.product_id === product.id);
 
     if (existing) {
+      if (existing.quantity >= product.stock) return;
       set({
         cart: cart.map((item) =>
           item.product_id === product.id
@@ -66,6 +68,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
         ),
       });
     } else {
+      if (product.stock <= 0) return;
       set({
         cart: [
           ...cart,
@@ -73,6 +76,7 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
             product_id: product.id,
             product_name: product.name,
             product_price: product.price,
+            product_stock: product.stock,
             quantity: 1,
             subtotal: product.price,
           },
@@ -86,10 +90,17 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
       get().removeFromCart(productId);
       return;
     }
+    const { cart } = get();
+    const existing = cart.find(i => i.product_id === productId);
+    if (!existing) return;
+    
+    const maxQty = existing.product_stock;
+    const finalQty = quantity > maxQty ? maxQty : quantity;
+    
     set({
-      cart: get().cart.map((item) =>
+      cart: cart.map((item) =>
         item.product_id === productId
-          ? { ...item, quantity, subtotal: quantity * item.product_price }
+          ? { ...item, quantity: finalQty, subtotal: finalQty * item.product_price }
           : item
       ),
     });
@@ -129,11 +140,19 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
           item.quantity,
           item.subtotal
         );
+        await txn.runAsync(
+          'UPDATE products SET stock = stock - ? WHERE id = ?',
+          item.quantity,
+          item.product_id
+        );
       }
     });
 
     set({ cart: [] });
     await get().loadTransactions(db);
+    
+    const { useProductStore } = require('./productStore');
+    await useProductStore.getState().loadProducts(db);
 
     const countResult = await db.getFirstAsync<{ count: number }>(
       "SELECT COUNT(*) as count FROM transactions WHERE date(created_at) = date('now','localtime')"

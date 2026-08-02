@@ -12,6 +12,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAlertStore } from '@/stores/alertStore';
 
 export default function StoreSettingsScreen() {
   useLockOrientation(ScreenOrientation.OrientationLock.PORTRAIT_UP);
@@ -35,21 +36,21 @@ export default function StoreSettingsScreen() {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Error', 'Nama toko tidak boleh kosong');
+      useAlertStore.getState().showAlert('Error', 'Nama toko tidak boleh kosong');
       return;
     }
     if (!type.trim()) {
-      Alert.alert('Error', 'Jenis usaha tidak boleh kosong');
+      useAlertStore.getState().showAlert('Error', 'Jenis usaha tidak boleh kosong');
       return;
     }
 
     setSaving(true);
     try {
       await saveSettings(db, name.trim(), type.trim());
-      Alert.alert('Berhasil', 'Pengaturan toko disimpan');
+      useAlertStore.getState().showAlert('Berhasil', 'Pengaturan toko disimpan');
       router.back();
     } catch {
-      Alert.alert('Error', 'Gagal menyimpan pengaturan');
+      useAlertStore.getState().showAlert('Error', 'Gagal menyimpan pengaturan');
     } finally {
       setSaving(false);
     }

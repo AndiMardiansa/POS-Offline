@@ -156,7 +156,7 @@ export default function DashboardScreen() {
             <View style={styles.compHeader}>
               <View>
                 <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>Penjualan Hari Ini</ThemedText>
-                <ThemedText style={{ fontSize: 24, fontWeight: 'bold', marginTop: 4 }}>
+                <ThemedText type="title" style={{ fontSize: 24, marginTop: 4 }}>
                   {formatRupiah(summary.today)}
                 </ThemedText>
               </View>
@@ -195,13 +195,13 @@ export default function DashboardScreen() {
           <View style={styles.cardsRow}>
             <Card style={{ flex: 1 }} padding={16}>
               <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>7 Hari</ThemedText>
-              <ThemedText style={{ fontSize: 16, fontWeight: 'bold', marginTop: 4 }}>
+              <ThemedText type="title" style={{ fontSize: 16, marginTop: 4 }}>
                 {formatRupiah(summary.week)}
               </ThemedText>
             </Card>
             <Card style={{ flex: 1 }} padding={16}>
               <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>Bulan Ini</ThemedText>
-              <ThemedText style={{ fontSize: 16, fontWeight: 'bold', marginTop: 4 }}>
+              <ThemedText type="title" style={{ fontSize: 16, marginTop: 4 }}>
                 {formatRupiah(summary.month)}
               </ThemedText>
             </Card>
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   cardsRow: { flexDirection: 'row', gap: 10, marginBottom: 4 },
   statCard: { flex: 1, alignItems: 'center', gap: 2 },
   statIcon: { fontSize: 24, lineHeight: 28 },
-  statNumber: { fontSize: 20, fontWeight: 'bold' },
+  statNumber: { fontSize: 20, fontWeight: 'bold', lineHeight: 24 },
   statLabel: { fontSize: 10, color: Colors.placeholder, textAlign: 'center' },
   compHeader: {
     flexDirection: 'row',

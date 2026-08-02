@@ -5,9 +5,9 @@ export function useLockOrientation(
   orientation: ScreenOrientation.OrientationLock
 ) {
   useEffect(() => {
-    ScreenOrientation.lockAsync(orientation);
+    ScreenOrientation.lockAsync(orientation).catch(() => {});
     return () => {
-      ScreenOrientation.unlockAsync();
+      ScreenOrientation.unlockAsync().catch(() => {});
     };
   }, [orientation]);
 }

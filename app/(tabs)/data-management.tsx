@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAlertStore } from '@/stores/alertStore';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
@@ -54,19 +55,19 @@ export default function DataManagementScreen() {
       const end = all ? undefined : formatDateInput(endDate);
       const fileUri = await exportTransactionsToCSV(db, start, end);
       if (!fileUri) {
-        Alert.alert('Tidak ada data', 'Tidak ada transaksi untuk diexport');
+        useAlertStore.getState().showAlert('Tidak ada data', 'Tidak ada transaksi untuk diexport');
         return;
       }
       await shareFile(fileUri);
     } catch (e: any) {
-      Alert.alert('Gagal', e?.message ?? 'Export gagal');
+      useAlertStore.getState().showAlert('Gagal', e?.message ?? 'Export gagal');
     } finally {
       setExporting(false);
     }
   };
 
   const handleDeleteAll = () => {
-    Alert.alert(
+    useAlertStore.getState().showAlert(
       'Hapus Semua Transaksi',
       'Yakin ingin menghapus SEMUA riwayat transaksi?\nData yang dihapus tidak dapat dikembalikan.',
       [
@@ -78,9 +79,9 @@ export default function DataManagementScreen() {
             setDeleting(true);
             try {
               const count = await deleteTransactions(db);
-              Alert.alert('Berhasil', `${count} transaksi berhasil dihapus`);
+              useAlertStore.getState().showAlert('Berhasil', `${count} transaksi berhasil dihapus`);
             } catch {
-              Alert.alert('Gagal', 'Gagal menghapus transaksi');
+              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi');
             } finally {
               setDeleting(false);
             }
@@ -91,7 +92,7 @@ export default function DataManagementScreen() {
   };
 
   const handleDeleteByPeriod = () => {
-    Alert.alert(
+    useAlertStore.getState().showAlert(
       'Hapus Transaksi per Periode',
       `Hapus semua transaksi dari ${formatDateLabel(startDate)} hingga ${formatDateLabel(endDate)}?`,
       [
@@ -107,9 +108,9 @@ export default function DataManagementScreen() {
                 formatDateInput(startDate),
                 formatDateInput(endDate)
               );
-              Alert.alert('Berhasil', `${count} transaksi berhasil dihapus`);
+              useAlertStore.getState().showAlert('Berhasil', `${count} transaksi berhasil dihapus`);
             } catch {
-              Alert.alert('Gagal', 'Gagal menghapus transaksi');
+              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi');
             } finally {
               setDeleting(false);
             }

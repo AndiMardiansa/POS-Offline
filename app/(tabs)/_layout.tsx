@@ -1,7 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { StyleSheet, Platform, View, Text } from 'react-native';
-import { BlurView } from 'expo-blur';
 
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
@@ -17,7 +16,6 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        animation: 'shift',
         tabBarActiveTintColor: Colors.tint,
         tabBarInactiveTintColor: Colors.icon,
         headerShown: false,
@@ -28,30 +26,20 @@ export default function TabLayout() {
           fontWeight: '600',
           marginTop: 4,
         },
-        tabBarBackground: () =>
-          Platform.OS === 'ios' ? (
-            <View style={{ flex: 1, borderRadius: 24, overflow: 'hidden' }}>
-              <BlurView intensity={80} style={StyleSheet.absoluteFill} tint="light" />
-            </View>
-          ) : (
-            <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: 24 }]} />
-          ),
+        tabBarBackground: () => (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(255, 255, 255, 0.95)', borderRadius: 24 }]} />
+        ),
         tabBarStyle: {
           position: 'absolute',
           bottom: 12,
           left: 16,
           right: 16,
           borderTopWidth: 0,
-          elevation: 8,
           backgroundColor: 'transparent',
           height: 64,
           paddingBottom: 8,
           paddingTop: 8,
           borderRadius: 24,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.15,
-          shadowRadius: 12,
         },
         tabBarItemStyle: {
           height: 64,
@@ -102,11 +90,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     transform: [{ translateY: -16 }],
-    shadowColor: Colors.tint,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
-    elevation: 6,
   },
   inactiveTabIcon: {
     alignItems: 'center',

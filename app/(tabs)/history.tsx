@@ -14,6 +14,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTransactionStore, type PeriodFilter, type Transaction } from '@/stores/transactionStore';
 import { usePrinterStore } from '@/stores/printerStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useAlertStore } from '@/stores/alertStore';
 import { printReceipt } from '@/services/print';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
@@ -66,7 +67,7 @@ export default function HistoryScreen() {
 
   const handlePrint = async (t: Transaction) => {
     if (!printerTarget) {
-      Alert.alert('Printer belum terhubung', 'Hubungkan printer di tab Printer terlebih dahulu.', [
+      useAlertStore.getState().showAlert('Printer belum terhubung', 'Hubungkan printer di tab Printer terlebih dahulu.', [
         { text: 'Batal', style: 'cancel' },
         { text: 'Buka Printer', onPress: () => router.push('/(tabs)/printer') },
       ]);
@@ -90,14 +91,14 @@ export default function HistoryScreen() {
         storeName,
         storeAddress: businessType,
       });
-      Alert.alert('Sukses', 'Struk berhasil dicetak');
+      useAlertStore.getState().showAlert('Sukses', 'Struk berhasil dicetak');
     } catch {
-      Alert.alert('Gagal', 'Cetak struk gagal. Periksa koneksi printer.');
+      useAlertStore.getState().showAlert('Gagal', 'Cetak struk gagal. Periksa koneksi printer.');
     }
   };
 
   const handleDelete = (t: Transaction) => {
-    Alert.alert(
+    useAlertStore.getState().showAlert(
       'Hapus Transaksi',
       `Yakin ingin menghapus transaksi #${String(t.id).padStart(3, '0')}?`,
       [

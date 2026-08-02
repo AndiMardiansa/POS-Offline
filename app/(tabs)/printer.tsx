@@ -7,11 +7,24 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Colors } from '@/constants/theme';
 import { useLockOrientation } from '@/hooks/use-orientation';
 import { usePrinterStore } from '@/stores/printerStore';
-import { BluetoothEscposPrinter, BluetoothManager } from '@vardrz/react-native-bluetooth-escpos-printer';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
+let BluetoothManager: any = null;
+let BluetoothEscposPrinter: any = null;
+if (Constants.executionEnvironment !== ExecutionEnvironment.StoreClient) {
+  try {
+    const escpos = require('@vardrz/react-native-bluetooth-escpos-printer');
+    BluetoothManager = escpos.BluetoothManager;
+    BluetoothEscposPrinter = escpos.BluetoothEscposPrinter;
+  } catch (e) {
+    // Ignore
+  }
+}
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, PermissionsAndroid, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAlertStore } from '@/stores/alertStore';
 
 interface PrinterDevice {
   name: string;
@@ -54,9 +67,13 @@ export default function PrinterScreen() {
   }, []);
 
   const handleScan = useCallback(async () => {
+    if (!BluetoothManager) {
+      useAlertStore.getState().showAlert('Tidak Didukung', 'Fitur printer Bluetooth tidak dapat digunakan di dalam Expo Go. Anda harus membuild APK/IPA.');
+      return;
+    }
     const hasPermission = await requestBluetoothPermissions();
     if (!hasPermission) {
-      Alert.alert('Izin diperlukan', 'Aplikasi membutuhkan izin Bluetooth untuk mencari printer.');
+      useAlertStore.getState().showAlert('Izin diperlukan', 'Aplikasi membutuhkan izin Bluetooth untuk mencari printer.');
       return;
     }
 
@@ -97,7 +114,7 @@ export default function PrinterScreen() {
 
       setFoundDevices(allDevices);
     } catch (e: any) {
-      Alert.alert('Gagal Scan', e?.message ?? 'Tidak dapat memindai perangkat Bluetooth');
+      useAlertStore.getState().showAlert('Gagal Scan', e?.message ?? 'Tidak dapat memindai perangkat Bluetooth');
     } finally {
       setScanning(false);
     }
@@ -109,9 +126,9 @@ export default function PrinterScreen() {
       await BluetoothManager.connect(address);
       setPrinter(address, name);
       setConnected(true);
-      Alert.alert('Berhasil', `Terhubung ke ${name}`);
+      useAlertStore.getState().showAlert('Berhasil', `Terhubung ke ${name}`);
     } catch (e: any) {
-      Alert.alert('Gagal', e?.message ?? 'Tidak dapat terhubung ke printer');
+      useAlertStore.getState().showAlert('Gagal', e?.message ?? 'Tidak dapat terhubung ke printer');
       disconnect();
     } finally {
       setConnecting(false);
@@ -131,9 +148,9 @@ export default function PrinterScreen() {
       await BluetoothEscposPrinter.printText('TEST PRINT', {});
       await BluetoothEscposPrinter.printAndFeed(3);
       BluetoothEscposPrinter.cutOnePoint();
-      Alert.alert('Sukses', 'Test print berhasil dikirim');
+      useAlertStore.getState().showAlert('Sukses', 'Test print berhasil dikirim');
     } catch (e: any) {
-      Alert.alert('Gagal', e?.message ?? 'Cetak gagal. Periksa koneksi printer.');
+      useAlertStore.getState().showAlert('Gagal', e?.message ?? 'Cetak gagal. Periksa koneksi printer.');
     }
   }, []);
 

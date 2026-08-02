@@ -1,4 +1,13 @@
-import { BluetoothEscposPrinter } from '@vardrz/react-native-bluetooth-escpos-printer';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
+let BluetoothEscposPrinter: any = null;
+if (Constants.executionEnvironment !== ExecutionEnvironment.StoreClient) {
+  try {
+    BluetoothEscposPrinter = require('@vardrz/react-native-bluetooth-escpos-printer').BluetoothEscposPrinter;
+  } catch (e) {
+    // Ignore
+  }
+}
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
 const W = 32;
@@ -68,6 +77,10 @@ interface PrintParams {
 }
 
 export async function printReceipt(params: PrintParams): Promise<void> {
+  if (!BluetoothEscposPrinter) {
+    throw new Error('Printer tidak didukung di Expo Go');
+  }
+
   const storeName = params.storeName ?? 'POS Offline';
   const storeAddress = params.storeAddress ?? 'Toko';
 

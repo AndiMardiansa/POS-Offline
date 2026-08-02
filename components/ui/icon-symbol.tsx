@@ -31,6 +31,10 @@ const MAPPING = {
   'pencil': 'pencil',
   'trash.fill': 'trash',
   'photo.fill': 'image',
+  'checkmark.circle.fill': 'checkmark-circle',
+  'xmark.octagon.fill': 'close-circle',
+  'exclamationmark.triangle.fill': 'warning',
+  'info.circle.fill': 'information-circle',
 } as IconMapping;
 
 /**

@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAlertStore } from '@/stores/alertStore';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
@@ -39,6 +40,7 @@ export default function ProductsScreen() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
+  const [stock, setStock] = useState('0');
   const [imagePath, setImagePath] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
@@ -74,6 +76,7 @@ export default function ProductsScreen() {
     setEditingProduct(null);
     setName('');
     setPrice('');
+    setStock('0');
     setImagePath('');
     setSelectedCategoryId(null);
     setModalVisible(true);
@@ -83,6 +86,7 @@ export default function ProductsScreen() {
     setEditingProduct(product);
     setName(product.name);
     setPrice(product.price.toString());
+    setStock(product.stock.toString());
     setImagePath(product.image_path);
     setSelectedCategoryId(product.category_id);
     setModalVisible(true);
@@ -90,7 +94,7 @@ export default function ProductsScreen() {
 
   const handleSave = async () => {
     if (!name || !price) {
-      Alert.alert('Error', 'Nama dan harga harus diisi');
+      useAlertStore.getState().showAlert('Error', 'Nama dan harga harus diisi');
       return;
     }
 
@@ -98,6 +102,7 @@ export default function ProductsScreen() {
       await updateProduct(db, editingProduct.id, {
         name,
         price: parseFloat(price),
+        stock: parseInt(stock, 10) || 0,
         image_path: imagePath,
         category_id: selectedCategoryId,
       });
@@ -105,6 +110,7 @@ export default function ProductsScreen() {
       await addProduct(db, {
         name,
         price: parseFloat(price),
+        stock: parseInt(stock, 10) || 0,
         image_path: imagePath,
         category_id: selectedCategoryId,
       });
@@ -114,7 +120,14 @@ export default function ProductsScreen() {
   };
 
   const handleDelete = (id: number) => {
-    setDeleteConfirmId(id);
+    useAlertStore.getState().showAlert(
+      'Hapus Produk',
+      'Yakin ingin menghapus produk ini? Aksi ini tidak dapat dibatalkan.',
+      [
+        { text: 'Batal', style: 'cancel' },
+        { text: 'Hapus', style: 'destructive', onPress: () => deleteProduct(db, id) },
+      ]
+    );
   };
 
   const handleAddCategory = async () => {
@@ -124,7 +137,7 @@ export default function ProductsScreen() {
   };
 
   const handleDeleteCategory = (id: number, name: string) => {
-    Alert.alert('Hapus Kategori', `Yakin ingin menghapus kategori "${name}"?\nProduk dalam kategori ini akan menjadi tidak berkategori.`, [
+    useAlertStore.getState().showAlert('Hapus Kategori', `Yakin ingin menghapus kategori "${name}"?\nProduk dalam kategori ini akan menjadi tidak berkategori.`, [
       { text: 'Batal', style: 'cancel' },
       { text: 'Hapus', style: 'destructive', onPress: () => deleteCategory(db, id) },
     ]);
@@ -158,6 +171,9 @@ export default function ProductsScreen() {
                 <ThemedText type="defaultSemiBold">{item.name}</ThemedText>
                 <ThemedText style={{ color: Colors.placeholder }}>
                   Rp {item.price.toLocaleString()}
+                </ThemedText>
+                <ThemedText style={{ fontSize: 11, color: item.stock > 0 ? Colors.tint : Colors.danger }}>
+                  Stok: {item.stock}
                 </ThemedText>
                 {item.category_name && (
                   <Badge label={item.category_name} variant="info" />
@@ -210,16 +226,30 @@ export default function ProductsScreen() {
               />
             </View>
 
-            <View style={styles.inputGroup}>
-              <ThemedText style={styles.label}>Harga</ThemedText>
-              <TextInput
-                style={styles.input}
-                placeholder="cth: 15000"
-                placeholderTextColor={Colors.disabled}
-                keyboardType="numeric"
-                value={price}
-                onChangeText={setPrice}
-              />
+            <View style={{ flexDirection: 'row', gap: 12 }}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <ThemedText style={styles.label}>Harga</ThemedText>
+                <TextInput
+                  style={styles.input}
+                  placeholder="cth: 15000"
+                  placeholderTextColor={Colors.disabled}
+                  keyboardType="numeric"
+                  value={price}
+                  onChangeText={setPrice}
+                />
+              </View>
+
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <ThemedText style={styles.label}>Stok</ThemedText>
+                <TextInput
+                  style={styles.input}
+                  placeholder="0"
+                  placeholderTextColor={Colors.disabled}
+                  keyboardType="numeric"
+                  value={stock}
+                  onChangeText={setStock}
+                />
+              </View>
             </View>
 
             <View style={styles.inputGroup}>
@@ -319,28 +349,6 @@ export default function ProductsScreen() {
         </ThemedView>
       </Modal>
 
-      <Modal visible={deleteConfirmId !== null} transparent animationType="fade">
-        <ThemedView style={styles.modalOverlay}>
-          <Card padding={24} style={[styles.modalContent, { alignItems: 'center' }]}>
-            <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: '#fce4ec', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-              <IconSymbol name="trash.fill" size={32} color={Colors.danger} />
-            </View>
-            <ThemedText type="title" style={{ marginBottom: 8 }}>Hapus Produk</ThemedText>
-            <ThemedText style={{ textAlign: 'center', color: Colors.placeholder, marginBottom: 24 }}>
-              Yakin ingin menghapus produk ini? Aksi ini tidak dapat dibatalkan.
-            </ThemedText>
-            <View style={{ flexDirection: 'row', gap: 12, width: '100%' }}>
-              <Button title="Batal" variant="outline" style={{ flex: 1 }} onPress={() => setDeleteConfirmId(null)} />
-              <Button title="Hapus" style={{ flex: 1, backgroundColor: Colors.danger }} onPress={() => {
-                if (deleteConfirmId) {
-                  deleteProduct(db, deleteConfirmId);
-                  setDeleteConfirmId(null);
-                }
-              }} />
-            </View>
-          </Card>
-        </ThemedView>
-      </Modal>
     </ThemedView>
   );
 }

@@ -10,6 +10,7 @@ import { useTransactionStore, type CartItem } from '@/stores/transactionStore';
 import { useCategoryStore } from '@/stores/categoryStore';
 import { usePrinterStore } from '@/stores/printerStore';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { useAlertStore } from '@/stores/alertStore';
 import { printReceipt } from '@/services/print';
 import { useRouter } from 'expo-router';
 import * as ScreenOrientation from 'expo-screen-orientation';
@@ -21,6 +22,7 @@ import {
   Image,
   Pressable,
   StyleSheet,
+  TextInput,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,15 +43,6 @@ export default function TransactionScreen() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<'tunai' | 'qris'>('tunai');
   const [paymentAmount, setPaymentAmount] = useState('');
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [successTotal, setSuccessTotal] = useState(0);
-  const [successDailySeq, setSuccessDailySeq] = useState(0);
-  const [lastTransaction, setLastTransaction] = useState<{
-    items: CartItem[];
-    paymentMethod: 'tunai' | 'qris';
-    paymentAmount: number;
-    change: number;
-  } | null>(null);
 
   useEffect(() => {
     loadProducts(db);
@@ -75,32 +68,63 @@ export default function TransactionScreen() {
     }
   };
 
+  const { storeName, businessType } = useSettingsStore();
+  const { printerTarget } = usePrinterStore();
+
   const handleCheckout = async () => {
     if (cart.length === 0) return;
     if (paymentMethod === 'tunai' && parsedAmount < total) return;
-    setSuccessTotal(total);
-    setLastTransaction({
-      items: [...cart],
-      paymentMethod,
-      paymentAmount: parsedAmount || total,
-      change,
-    });
+    
     const dailySeq = await checkout(db, paymentMethod, parsedAmount || total);
-    setSuccessDailySeq(dailySeq);
     setPaymentAmount('');
-    setShowSuccess(true);
+
+    const currentCart = [...cart];
+    const currentMethod = paymentMethod;
+    const currentAmount = parsedAmount || total;
+    const currentChange = change;
+
+    useAlertStore.getState().showAlert(
+      'Pembayaran Berhasil!',
+      `Total Pembayaran: Rp ${total.toLocaleString('id-ID')}\nKembalian: Rp ${currentChange.toLocaleString('id-ID')}`,
+      [
+        { text: 'Selesai', onPress: () => setStep(1) },
+        { 
+          text: 'Cetak Struk', 
+          onPress: async () => {
+            if (!printerTarget) {
+              useAlertStore.getState().showAlert('Printer belum terhubung', 'Hubungkan printer di tab Pengaturan terlebih dahulu.');
+              setStep(1);
+              return;
+            }
+            try {
+              await printReceipt({
+                transactionId: dailySeq,
+                createdAt: new Date().toISOString(),
+                items: currentCart,
+                total,
+                paymentMethod: currentMethod,
+                paymentAmount: currentAmount,
+                change: currentChange,
+                storeName,
+                storeAddress: businessType,
+              });
+              setStep(1);
+            } catch {
+              useAlertStore.getState().showAlert('Gagal', 'Cetak struk gagal. Periksa koneksi printer.');
+              setStep(1);
+            }
+          }
+        }
+      ],
+      'success'
+    );
   };
 
   const handleSelesaiMenjual = () => {
     router.back();
   };
 
-  const handleDone = () => {
-    setStep(1);
-    setShowSuccess(false);
-    setPaymentAmount('');
-    setLastTransaction(null);
-  };
+
 
   return (
     <ThemedView style={[styles.container, { paddingLeft: insets.left, paddingRight: insets.right }]}>
@@ -117,13 +141,6 @@ export default function TransactionScreen() {
           onRemove={(id) => removeFromCart(id)}
           onNext={() => setStep(2)}
           onDone={handleSelesaiMenjual}
-        />
-      ) : showSuccess ? (
-        <SuccessView
-          total={successTotal}
-          transactionId={successDailySeq}
-          lastTransaction={lastTransaction}
-          onDone={handleDone}
         />
       ) : (
         <Step2View
@@ -163,7 +180,7 @@ function Step1View({
   filteredProducts: Product[];
   cart: CartItem[];
   total: number;
-  onAddToCart: (p: { id: number; name: string; price: number }) => void;
+  onAddToCart: (p: { id: number; name: string; price: number; stock: number }) => void;
   onUpdateQty: (id: number, qty: number) => void;
   onRemove: (id: number) => void;
   onNext: () => void;
@@ -219,42 +236,7 @@ function Step1View({
           keyExtractor={(item) => item.product_id.toString()}
           contentContainerStyle={styles.cartList}
           renderItem={({ item }) => (
-            <Card padding={10} style={{ marginBottom: 6 }}>
-              <View style={styles.cartItem}>
-                <View style={styles.cartItemInfo}>
-                  <ThemedText type="defaultSemiBold" style={{ fontSize: 12 }}>{item.product_name}</ThemedText>
-                  <ThemedText style={{ fontSize: 11 }}>
-                    Rp {item.product_price.toLocaleString()} x {item.quantity}
-                  </ThemedText>
-                  <ThemedText type="defaultSemiBold" style={{ fontSize: 12, color: Colors.tint }}>
-                    Rp {item.subtotal.toLocaleString()}
-                  </ThemedText>
-                </View>
-                <View style={styles.cartItemActions}>
-                  <Pressable
-                    style={styles.qtyBtn}
-                    onPress={() => onUpdateQty(item.product_id, item.quantity - 1)}
-                  >
-                    <ThemedText style={{ fontWeight: '700' }}>-</ThemedText>
-                  </Pressable>
-                  <ThemedText style={{ fontWeight: '600', minWidth: 16, textAlign: 'center' }}>
-                    {item.quantity}
-                  </ThemedText>
-                  <Pressable
-                    style={styles.qtyBtn}
-                    onPress={() => onUpdateQty(item.product_id, item.quantity + 1)}
-                  >
-                    <ThemedText style={{ fontWeight: '700' }}>+</ThemedText>
-                  </Pressable>
-                  <Pressable
-                    style={styles.removeBtn}
-                    onPress={() => onRemove(item.product_id)}
-                  >
-                    <ThemedText style={{ fontSize: 14 }}>{'\u{1F5D1}'}</ThemedText>
-                  </Pressable>
-                </View>
-              </View>
-            </Card>
+            <CartItemRow item={item} onUpdateQty={onUpdateQty} onRemove={onRemove} />
           )}
           ListEmptyComponent={
             <ThemedText style={styles.emptyText}>Keranjang masih kosong</ThemedText>
@@ -480,77 +462,6 @@ function NumericKeypad({ onPress }: { onPress: (v: string) => void }) {
   );
 }
 
-function SuccessView({
-  total,
-  transactionId,
-  lastTransaction,
-  onDone,
-}: {
-  total: number;
-  transactionId: number;
-  lastTransaction: {
-    items: CartItem[];
-    paymentMethod: 'tunai' | 'qris';
-    paymentAmount: number;
-    change: number;
-  } | null;
-  onDone: () => void;
-}) {
-  const { storeName, businessType } = useSettingsStore();
-  const { printerTarget, printerName } = usePrinterStore();
-  const router = useRouter();
-
-  const handlePrint = async () => {
-    if (!printerTarget) {
-      Alert.alert('Printer belum terhubung', 'Hubungkan printer di tab Printer terlebih dahulu.', [
-        { text: 'Batal', style: 'cancel' },
-        { text: 'Buka Printer', onPress: () => router.push('/(tabs)/printer') },
-      ]);
-      return;
-    }
-
-    if (!lastTransaction) return;
-
-    try {
-      await printReceipt({
-        transactionId,
-        createdAt: new Date().toISOString(),
-        items: lastTransaction.items,
-        total,
-        paymentMethod: lastTransaction.paymentMethod,
-        paymentAmount: lastTransaction.paymentAmount,
-        change: lastTransaction.change,
-        storeName,
-        storeAddress: businessType,
-      });
-      Alert.alert('Sukses', 'Struk berhasil dicetak');
-    } catch {
-      Alert.alert('Gagal', 'Cetak struk gagal. Periksa koneksi printer.');
-    }
-  };
-
-  return (
-    <View style={styles.successContainer}>
-      <Card padding={32} style={{ alignItems: 'center', gap: 8 }}>
-        <ThemedText style={{ fontSize: 64, lineHeight: 72 }}>{'\u2705'}</ThemedText>
-        <ThemedText type="title" style={{ textAlign: 'center' }}>Pembayaran Berhasil!</ThemedText>
-        <ThemedText style={{ fontSize: 28, lineHeight: 34, fontWeight: 'bold', color: Colors.success }}>
-          Rp {total.toLocaleString()}
-        </ThemedText>
-        <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
-          <Button title="Cetak Struk" variant="outline" onPress={handlePrint} />
-          <Button title="Selesai" onPress={onDone} />
-        </View>
-        {!printerName && (
-          <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>
-            Belum ada printer. Cetak struk tidak tersedia.
-          </ThemedText>
-        )}
-      </Card>
-    </View>
-  );
-}
-
 function ProductCard({
   product,
   onPress,
@@ -558,8 +469,16 @@ function ProductCard({
   product: Product;
   onPress: () => void;
 }) {
+  const isOutOfStock = product.stock <= 0;
   return (
-    <Pressable style={({ pressed }) => [styles.productCard, pressed && { opacity: 0.85 }]} onPress={onPress}>
+    <Pressable
+      style={({ pressed }) => [
+        styles.productCard,
+        pressed && !isOutOfStock && { opacity: 0.85 },
+        isOutOfStock && { opacity: 0.5 }
+      ]}
+      onPress={isOutOfStock ? undefined : onPress}
+    >
       {product.image_path ? (
         <Image source={{ uri: product.image_path }} style={styles.cardImage} />
       ) : (
@@ -577,7 +496,80 @@ function ProductCard({
       <ThemedText style={{ textAlign: 'center', fontSize: 11, color: Colors.tint, fontWeight: '600' }}>
         Rp {product.price.toLocaleString()}
       </ThemedText>
+      <ThemedText style={{ textAlign: 'center', fontSize: 10, color: isOutOfStock ? Colors.danger : Colors.placeholder, marginTop: 2 }}>
+        Sisa Stok: {product.stock}
+      </ThemedText>
     </Pressable>
+  );
+}
+
+function CartItemRow({
+  item,
+  onUpdateQty,
+  onRemove,
+}: {
+  item: CartItem;
+  onUpdateQty: (id: number, qty: number) => void;
+  onRemove: (id: number) => void;
+}) {
+  const [qtyText, setQtyText] = useState(item.quantity.toString());
+
+  useEffect(() => {
+    setQtyText(item.quantity.toString());
+  }, [item.quantity]);
+
+  const handleBlur = () => {
+    const qty = parseInt(qtyText, 10);
+    if (isNaN(qty) || qty <= 0) {
+      setQtyText(item.quantity.toString());
+    } else {
+      onUpdateQty(item.product_id, qty);
+    }
+  };
+
+  return (
+    <Card padding={10} style={{ marginBottom: 6 }}>
+      <View style={styles.cartItem}>
+        <View style={styles.cartItemInfo}>
+          <ThemedText type="defaultSemiBold" style={{ fontSize: 12 }}>{item.product_name}</ThemedText>
+          <ThemedText style={{ fontSize: 11 }}>
+            Rp {item.product_price.toLocaleString()} x {item.quantity}
+          </ThemedText>
+          <ThemedText type="defaultSemiBold" style={{ fontSize: 12, color: Colors.tint }}>
+            Rp {item.subtotal.toLocaleString()}
+          </ThemedText>
+        </View>
+        <View style={styles.cartItemActions}>
+          <Pressable
+            style={styles.qtyBtn}
+            onPress={() => onUpdateQty(item.product_id, item.quantity - 1)}
+          >
+            <ThemedText style={{ fontWeight: '700' }}>-</ThemedText>
+          </Pressable>
+          <TextInput
+            style={styles.qtyInput}
+            value={qtyText}
+            onChangeText={setQtyText}
+            onBlur={handleBlur}
+            onSubmitEditing={handleBlur}
+            keyboardType="numeric"
+            selectTextOnFocus
+          />
+          <Pressable
+            style={styles.qtyBtn}
+            onPress={() => onUpdateQty(item.product_id, item.quantity + 1)}
+          >
+            <ThemedText style={{ fontWeight: '700' }}>+</ThemedText>
+          </Pressable>
+          <Pressable
+            style={styles.removeBtn}
+            onPress={() => onRemove(item.product_id)}
+          >
+            <ThemedText style={{ fontSize: 14 }}>{'\u{1F5D1}'}</ThemedText>
+          </Pressable>
+        </View>
+      </View>
+    </Card>
   );
 }
 
@@ -659,6 +651,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.borderLight,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  qtyInput: {
+    width: 36,
+    textAlign: 'center',
+    fontWeight: '600',
+    fontSize: 14,
+    padding: 0,
+    color: Colors.text,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
   },
   removeBtn: {
     padding: 4,

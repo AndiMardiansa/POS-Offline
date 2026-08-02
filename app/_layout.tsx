@@ -2,10 +2,11 @@ import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SQLite from 'expo-sqlite';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 import 'react-native-reanimated';
 
 import { migrateDbIfNeeded } from '@/services/database';
+import { GlobalAlert } from '@/components/GlobalAlert';
 
 export const unstable_settings = {
   anchor: '(tabs)',
@@ -15,14 +16,15 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <SQLite.SQLiteProvider databaseName="pos.db" onInit={migrateDbIfNeeded}>
-        <SafeAreaView style={{ flex: 1 }} edges={['top', 'bottom']}>
+        <View style={{ flex: 1 }}>
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="transaksi" options={{ headerShown: false }} />
             <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
           </Stack>
-        </SafeAreaView>
+        </View>
         <StatusBar style="dark" />
+        <GlobalAlert />
       </SQLite.SQLiteProvider>
     </ThemeProvider>
   );
