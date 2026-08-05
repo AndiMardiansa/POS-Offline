@@ -5,11 +5,13 @@ import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAlertStore } from '@/stores/alertStore';
+import { useSettingsStore } from '@/stores/settingsStore';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { IconSymbol } from '@/components/ui/icon-symbol';
+import { PinModal } from '@/components/ui/pin-modal';
 import { Colors } from '@/constants/theme';
 import { useLockOrientation } from '@/hooks/use-orientation';
 import {
@@ -24,9 +26,12 @@ export default function DataManagementScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const db = useSQLiteContext();
+  const { ownerPin, verifyOwnerPin } = useSettingsStore();
 
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [pinModalVisible, setPinModalVisible] = useState(false);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<'all' | 'period' | null>(null);
 
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
@@ -67,6 +72,15 @@ export default function DataManagementScreen() {
   };
 
   const handleDeleteAll = () => {
+    if (ownerPin) {
+      setPendingDeleteAction('all');
+      setPinModalVisible(true);
+    } else {
+      confirmDeleteAll();
+    }
+  };
+
+  const confirmDeleteAll = () => {
     useAlertStore.getState().showAlert(
       'Hapus Semua Transaksi',
       'Yakin ingin menghapus SEMUA riwayat transaksi?\nData yang dihapus tidak dapat dikembalikan.',
@@ -92,6 +106,15 @@ export default function DataManagementScreen() {
   };
 
   const handleDeleteByPeriod = () => {
+    if (ownerPin) {
+      setPendingDeleteAction('period');
+      setPinModalVisible(true);
+    } else {
+      confirmDeleteByPeriod();
+    }
+  };
+
+  const confirmDeleteByPeriod = () => {
     useAlertStore.getState().showAlert(
       'Hapus Transaksi per Periode',
       `Hapus semua transaksi dari ${formatDateLabel(startDate)} hingga ${formatDateLabel(endDate)}?`,
@@ -120,6 +143,22 @@ export default function DataManagementScreen() {
     );
   };
 
+  const handlePinVerify = (pin: string) => {
+    if (verifyOwnerPin(pin)) {
+      setPinModalVisible(false);
+      if (pendingDeleteAction === 'all') {
+        confirmDeleteAll();
+      } else if (pendingDeleteAction === 'period') {
+        confirmDeleteByPeriod();
+      }
+      setPendingDeleteAction(null);
+    } else {
+      useAlertStore.getState().showAlert('PIN Salah', 'PIN yang Anda masukkan tidak sesuai. Hubungi owner.');
+      setPinModalVisible(false);
+      setPendingDeleteAction(null);
+    }
+  };
+
   return (
     <ThemedView style={[styles.container, { paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
       <Pressable onPress={() => router.back()} style={styles.backRow}>
@@ -134,7 +173,7 @@ export default function DataManagementScreen() {
       {/* Export section */}
       <Card padding={16} style={{ marginBottom: 16, gap: 12 }}>
         <View style={styles.sectionHeader}>
-          <ThemedText style={{ fontSize: 20, lineHeight: 24 }}>{'\u{1F4E4}'}</ThemedText>
+          <IconSymbol name="square.and.arrow.up.fill" size={24} color="#34C759" />
           <ThemedText type="defaultSemiBold" style={{ fontSize: 16 }}>Export Data Penjualan</ThemedText>
         </View>
 
@@ -202,7 +241,7 @@ export default function DataManagementScreen() {
       {/* Delete section */}
       <Card padding={16} style={{ gap: 12 }}>
         <View style={styles.sectionHeader}>
-          <ThemedText style={{ fontSize: 20, lineHeight: 24 }}>{'\u{26A0}\u{FE0F}'}</ThemedText>
+          <IconSymbol name="exclamationmark.triangle.fill" size={24} color={Colors.danger} />
           <ThemedText type="defaultSemiBold" style={{ fontSize: 16, color: Colors.danger }}>
             Hapus Data Transaksi
           </ThemedText>
@@ -243,6 +282,17 @@ export default function DataManagementScreen() {
         </View>
         {deleting && <ActivityIndicator size="small" color={Colors.danger} />}
       </Card>
+
+      <PinModal
+        visible={pinModalVisible}
+        title="Verifikasi PIN Owner"
+        subtitle="Masukkan PIN owner untuk menghapus data transaksi"
+        onVerify={handlePinVerify}
+        onCancel={() => {
+          setPinModalVisible(false);
+          setPendingDeleteAction(null);
+        }}
+      />
     </ThemedView>
   );
 }

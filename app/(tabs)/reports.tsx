@@ -10,6 +10,7 @@ import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useLockOrientation } from '@/hooks/use-orientation';
 import { Colors } from '@/constants/theme';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
 type Period = 'daily' | 'weekly' | 'monthly' | 'custom';
 
@@ -198,26 +199,26 @@ export default function ReportsScreen() {
           {/* Section 1: Ringkasan */}
           <Card style={{ marginBottom: 16 }}>
             <View style={styles.sectionHeader}>
-              <ThemedText style={{ fontSize: 18, lineHeight: 22 }}>{'\u{1F4CA}'}</ThemedText>
+              <IconSymbol name="chart.bar.fill" size={20} color="#AF52DE" />
               <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Ringkasan</ThemedText>
             </View>
             <View style={styles.summaryRow}>
               <View style={styles.summaryItem}>
-                <ThemedText style={styles.summaryIcon}>{'\u{1F4B5}'}</ThemedText>
+                <IconSymbol name="banknote.fill" size={24} color="#34C759" />
                 <ThemedText style={styles.summaryLabel}>Total</ThemedText>
                 <ThemedText type="defaultSemiBold" style={styles.summaryValue}>
                   Rp {data.total.toLocaleString()}
                 </ThemedText>
               </View>
               <View style={styles.summaryItem}>
-                <ThemedText style={styles.summaryIcon}>{'\u{1F4CB}'}</ThemedText>
+                <IconSymbol name="list.bullet.clipboard" size={24} color="#007AFF" />
                 <ThemedText style={styles.summaryLabel}>Transaksi</ThemedText>
                 <ThemedText type="defaultSemiBold" style={styles.summaryValue}>
                   {data.count}x
                 </ThemedText>
               </View>
               <View style={styles.summaryItem}>
-                <ThemedText style={styles.summaryIcon}>{'\u{1F4C8}'}</ThemedText>
+                <IconSymbol name="chart.line.uptrend.xyaxis" size={24} color="#FF9500" />
                 <ThemedText style={styles.summaryLabel}>Rata-rata/Hari</ThemedText>
                 <ThemedText type="defaultSemiBold" style={styles.summaryValue}>
                   Rp {Math.round(data.average).toLocaleString()}
@@ -229,7 +230,7 @@ export default function ReportsScreen() {
           {/* Section 2: Produk Terlaris */}
           <Card style={{ marginBottom: 16 }}>
             <View style={styles.sectionHeader}>
-              <ThemedText style={{ fontSize: 18, lineHeight: 22 }}>{'\u{1F3C6}'}</ThemedText>
+              <IconSymbol name="trophy.fill" size={20} color="#FFCC00" />
               <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Produk Terlaris</ThemedText>
             </View>
             {data.topProducts.map((item, i) => (
@@ -263,7 +264,7 @@ export default function ReportsScreen() {
           {/* Section 3: Jam Sibuk */}
           <Card style={{ marginBottom: 16 }}>
             <View style={styles.sectionHeader}>
-              <ThemedText style={{ fontSize: 18, lineHeight: 22 }}>{'\u{1F552}'}</ThemedText>
+              <IconSymbol name="clock.fill" size={20} color="#FF3B30" />
               <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Jam Sibuk</ThemedText>
             </View>
             {data.hours.length > 0 ? (
@@ -298,7 +299,7 @@ export default function ReportsScreen() {
           {/* Section 4: Hari Sibuk */}
           <Card style={{ marginBottom: 16 }}>
             <View style={styles.sectionHeader}>
-              <ThemedText style={{ fontSize: 18, lineHeight: 22 }}>{'\u{1F4C5}'}</ThemedText>
+              <IconSymbol name="calendar" size={20} color="#5856D6" />
               <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Hari Sibuk</ThemedText>
             </View>
             {data.days.length > 0 ? (
@@ -332,7 +333,7 @@ export default function ReportsScreen() {
 
       {!data && !loading && (
         <EmptyState
-          icon={'\u{1F4CA}'}
+          icon="chart.bar.fill"
           title="Pilih periode"
           subtitle="Pilih periode untuk melihat laporan"
         />
@@ -383,9 +384,8 @@ const styles = StyleSheet.create({
   summaryItem: {
     flex: 1,
     alignItems: 'center',
-    gap: 2,
+    gap: 4,
   },
-  summaryIcon: { fontSize: 20, lineHeight: 26 },
   summaryLabel: { fontSize: 10, color: Colors.placeholder, textAlign: 'center' },
   summaryValue: { fontSize: 13, textAlign: 'center' },
   itemRow: {

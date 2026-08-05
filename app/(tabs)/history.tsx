@@ -15,6 +15,7 @@ import { useTransactionStore, type PeriodFilter, type Transaction } from '@/stor
 import { usePrinterStore } from '@/stores/printerStore';
 import { useSettingsStore } from '@/stores/settingsStore';
 import { useAlertStore } from '@/stores/alertStore';
+import { PinModal } from '@/components/ui/pin-modal';
 import { printReceipt } from '@/services/print';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
@@ -26,11 +27,13 @@ export default function HistoryScreen() {
   const db = useSQLiteContext();
   const { transactions, loading, hasMore, loadTransactions } = useTransactionStore();
   const { printerTarget } = usePrinterStore();
-  const { storeName, businessType } = useSettingsStore();
+  const { storeName, businessType, ownerPin, verifyOwnerPin } = useSettingsStore();
   const [selected, setSelected] = useState<Transaction | null>(null);
   const [items, setItems] = useState<any[]>([]);
   const [period, setPeriod] = useState<PeriodFilter>('all');
   const [page, setPage] = useState(1);
+  const [pinModalVisible, setPinModalVisible] = useState(false);
+  const [pendingDeleteTransaction, setPendingDeleteTransaction] = useState<Transaction | null>(null);
 
   useEffect(() => {
     setPage(1);
@@ -98,6 +101,22 @@ export default function HistoryScreen() {
   };
 
   const handleDelete = (t: Transaction) => {
+    if (!ownerPin) {
+      // No PIN set yet — block deletion, guide owner to set PIN
+      useAlertStore.getState().showAlert(
+        'PIN Belum Diatur',
+        'Hanya owner yang dapat menghapus transaksi. Silakan atur PIN owner terlebih dahulu di menu Pengaturan → Keamanan.',
+        [{ text: 'OK' }],
+        'warning'
+      );
+      return;
+    }
+    // PIN is set, require verification first
+    setPendingDeleteTransaction(t);
+    setPinModalVisible(true);
+  };
+
+  const confirmDelete = (t: Transaction) => {
     useAlertStore.getState().showAlert(
       'Hapus Transaksi',
       `Yakin ingin menghapus transaksi #${String(t.id).padStart(3, '0')}?`,
@@ -117,6 +136,20 @@ export default function HistoryScreen() {
         },
       ]
     );
+  };
+
+  const handlePinVerify = (pin: string) => {
+    if (verifyOwnerPin(pin)) {
+      setPinModalVisible(false);
+      if (pendingDeleteTransaction) {
+        confirmDelete(pendingDeleteTransaction);
+        setPendingDeleteTransaction(null);
+      }
+    } else {
+      useAlertStore.getState().showAlert('PIN Salah', 'PIN yang Anda masukkan tidak sesuai. Hubungi owner untuk menghapus transaksi.');
+      setPinModalVisible(false);
+      setPendingDeleteTransaction(null);
+    }
   };
 
   const periods: { key: PeriodFilter; label: string }[] = [
@@ -195,12 +228,23 @@ export default function HistoryScreen() {
             onPress={() => handlePrint(selected)}
           />
           <Button
-            title="Hapus"
+            title={ownerPin ? '🔒 Hapus' : 'Hapus'}
             size="sm"
             style={{ flex: 1, backgroundColor: Colors.danger }}
             onPress={() => handleDelete(selected)}
           />
         </View>
+
+        <PinModal
+          visible={pinModalVisible}
+          title="Verifikasi PIN Owner"
+          subtitle="Masukkan PIN owner untuk menghapus transaksi"
+          onVerify={handlePinVerify}
+          onCancel={() => {
+            setPinModalVisible(false);
+            setPendingDeleteTransaction(null);
+          }}
+        />
       </ThemedView>
     );
   }
@@ -265,7 +309,7 @@ export default function HistoryScreen() {
         ListEmptyComponent={
           !loading ? (
             <EmptyState
-              icon={'\u{1F4CB}'}
+              icon="list.bullet.clipboard"
               title="Belum ada transaksi"
               subtitle="Transaksi akan muncul di sini"
             />

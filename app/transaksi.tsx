@@ -383,7 +383,7 @@ function Step2View({
           </>
         ) : (
           <View style={styles.qrisInfo}>
-            <ThemedText style={{ fontSize: 48 }}>{'\u{1F4B3}'}</ThemedText>
+            <IconSymbol name="creditcard.fill" size={48} color="#5856D6" />
             <ThemedText style={{ textAlign: 'center', color: Colors.placeholder, marginTop: 8 }}>
               Scan QRIS untuk membayar
             </ThemedText>
@@ -412,7 +412,7 @@ function Step2View({
           </View>
         ) : (
           <View style={styles.qrisPlaceholder}>
-            <ThemedText style={{ fontSize: 64 }}>{'\u{1F4B3}'}</ThemedText>
+            <IconSymbol name="creditcard.fill" size={64} color="#5856D6" />
             <ThemedText style={{ textAlign: 'center', color: Colors.placeholder, marginTop: 8, fontSize: 13 }}>
               Tampilkan QRIS
             </ThemedText>
@@ -447,7 +447,7 @@ function NumericKeypad({ onPress }: { onPress: (v: string) => void }) {
                 onPress={() => onPress(key)}
               >
                 {key === 'backspace' ? (
-                  <ThemedText style={styles.numpadKeyText}>{'\u232B'}</ThemedText>
+                  <IconSymbol name="delete.left.fill" size={24} color={Colors.text} />
                 ) : key === 'clear' ? (
                   <ThemedText style={[styles.numpadKeyText, { color: Colors.danger }]}>C</ThemedText>
                 ) : (
@@ -483,7 +483,7 @@ function ProductCard({
         <Image source={{ uri: product.image_path }} style={styles.cardImage} />
       ) : (
         <View style={[styles.cardImage, styles.cardImagePlaceholder]}>
-          <ThemedText style={{ color: Colors.muted, fontSize: 18 }}>{'\u{1F5BC}'}</ThemedText>
+          <IconSymbol name="photo.fill" size={24} color={Colors.muted} />
         </View>
       )}
       <ThemedText
@@ -565,7 +565,7 @@ function CartItemRow({
             style={styles.removeBtn}
             onPress={() => onRemove(item.product_id)}
           >
-            <ThemedText style={{ fontSize: 14 }}>{'\u{1F5D1}'}</ThemedText>
+            <IconSymbol name="trash.fill" size={20} color={Colors.danger} />
           </Pressable>
         </View>
       </View>

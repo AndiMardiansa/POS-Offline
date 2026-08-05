@@ -35,6 +35,17 @@ const MAPPING = {
   'xmark.octagon.fill': 'close-circle',
   'exclamationmark.triangle.fill': 'warning',
   'info.circle.fill': 'information-circle',
+  'list.bullet.clipboard': 'clipboard',
+  'chart.line.uptrend.xyaxis': 'trending-up',
+  'trophy.fill': 'trophy',
+  'calendar': 'calendar',
+  'creditcard.fill': 'card',
+  'delete.left.fill': 'backspace',
+  'camera.fill': 'camera',
+  'xmark': 'close',
+  'square.and.arrow.up.fill': 'share',
+  'wifi': 'wifi',
+  'magnifyingglass': 'search',
 } as IconMapping;
 
 /**

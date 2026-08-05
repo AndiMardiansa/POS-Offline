@@ -192,7 +192,7 @@ export default function ProductsScreen() {
         )}
         ListEmptyComponent={
           <EmptyState
-            icon={'\u{1F4E6}'}
+            icon="shippingbox.fill"
             title="Belum ada produk"
             subtitle="Tambah produk baru untuk memulai"
           />
@@ -205,13 +205,13 @@ export default function ProductsScreen() {
           <Card style={styles.modalContent} padding={24}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <ThemedText style={{ fontSize: 20, lineHeight: 22 }}>{'\u{1F4E6}'}</ThemedText>
+                <IconSymbol name="shippingbox.fill" size={24} color="#FF9500" />
                 <ThemedText type="subtitle">
                   {editingProduct ? 'Edit Produk' : 'Tambah Produk'}
                 </ThemedText>
               </View>
               <Pressable onPress={() => setModalVisible(false)} style={styles.closeBtn}>
-                <ThemedText style={{ fontSize: 18, lineHeight: 20, color: Colors.muted }}>{'\u2716'}</ThemedText>
+                <IconSymbol name="xmark" size={24} color={Colors.muted} />
               </Pressable>
             </View>
 
@@ -280,7 +280,7 @@ export default function ProductsScreen() {
             <View style={styles.imageSection}>
               <ThemedText style={styles.label}>Foto Produk</ThemedText>
               <Pressable style={styles.imagePickerBtn} onPress={pickImage}>
-                <ThemedText style={{ fontSize: 24, lineHeight: 28 }}>{'\u{1F4F7}'}</ThemedText>
+                <IconSymbol name="camera.fill" size={28} color="#007AFF" />
                 <ThemedText style={{ color: Colors.placeholder, fontSize: 13 }}>
                   {imagePath ? 'Ganti Gambar' : 'Pilih dari Galeri'}
                 </ThemedText>
@@ -306,11 +306,11 @@ export default function ProductsScreen() {
           <Card style={styles.modalContent} padding={24}>
             <View style={styles.modalHeader}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <ThemedText style={{ fontSize: 20, lineHeight: 22 }}>{'\u{1F4C1}'}</ThemedText>
+                <IconSymbol name="folder.fill" size={24} color="#FFCC00" />
                 <ThemedText type="subtitle">Kelola Kategori</ThemedText>
               </View>
               <Pressable onPress={() => setCatModalVisible(false)} style={styles.closeBtn}>
-                <ThemedText style={{ fontSize: 18, lineHeight: 20, color: Colors.muted }}>{'\u2716'}</ThemedText>
+                <IconSymbol name="xmark" size={24} color={Colors.muted} />
               </Pressable>
             </View>
 

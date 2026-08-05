@@ -1,17 +1,19 @@
 import { View, StyleSheet } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/theme';
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { ComponentProps } from 'react';
 
 interface EmptyStateProps {
-  icon?: string;
+  icon?: ComponentProps<typeof IconSymbol>['name'];
   title: string;
   subtitle?: string;
 }
 
-export function EmptyState({ icon = '📭', title, subtitle }: EmptyStateProps) {
+export function EmptyState({ icon = 'square.grid.2x2.fill', title, subtitle }: EmptyStateProps) {
   return (
     <View style={styles.container}>
-      <ThemedText style={styles.icon}>{icon}</ThemedText>
+      <IconSymbol name={icon} size={48} color={Colors.muted} />
       <ThemedText style={styles.title}>{title}</ThemedText>
       {subtitle && <ThemedText style={styles.subtitle}>{subtitle}</ThemedText>}
     </View>
@@ -26,7 +28,6 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
     gap: 8,
   },
-  icon: { fontSize: 48, lineHeight: 56 },
   title: { fontSize: 15, fontWeight: '600', color: Colors.muted },
   subtitle: { fontSize: 13, color: Colors.muted },
 });

@@ -4,14 +4,18 @@ import type { SQLiteDatabase } from '@/services/database';
 interface SettingsState {
   storeName: string;
   businessType: string;
+  ownerPin: string;
   loading: boolean;
   loadSettings: (db: SQLiteDatabase) => Promise<void>;
   saveSettings: (db: SQLiteDatabase, storeName: string, businessType: string) => Promise<void>;
+  saveOwnerPin: (db: SQLiteDatabase, pin: string) => Promise<void>;
+  verifyOwnerPin: (pin: string) => boolean;
 }
 
-export const useSettingsStore = create<SettingsState>((set) => ({
+export const useSettingsStore = create<SettingsState>((set, get) => ({
   storeName: 'POS Offline',
   businessType: 'Toko',
+  ownerPin: '',
   loading: false,
 
   loadSettings: async (db) => {
@@ -27,6 +31,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       set({
         storeName: map.store_name ?? 'POS Offline',
         businessType: map.business_type ?? 'Toko',
+        ownerPin: map.owner_pin ?? '',
         loading: false,
       });
     } catch (e) {
@@ -49,6 +54,7 @@ export const useSettingsStore = create<SettingsState>((set) => ({
         set({
           storeName: map.store_name ?? 'POS Offline',
           businessType: map.business_type ?? 'Toko',
+          ownerPin: map.owner_pin ?? '',
           loading: false,
         });
       } catch (e2) {
@@ -73,4 +79,20 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     });
     set({ storeName, businessType });
   },
+
+  saveOwnerPin: async (db, pin) => {
+    await db.runAsync(
+      'INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)',
+      'owner_pin',
+      pin
+    );
+    set({ ownerPin: pin });
+  },
+
+  verifyOwnerPin: (pin) => {
+    const { ownerPin } = get();
+    if (!ownerPin) return true; // No PIN set, allow action
+    return pin === ownerPin;
+  },
 }));
+

@@ -8,6 +8,7 @@ import { Colors } from '@/constants/theme';
 import { useLockOrientation } from '@/hooks/use-orientation';
 import { usePrinterStore } from '@/stores/printerStore';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
+import { IconSymbol } from '@/components/ui/icon-symbol';
 
 let BluetoothManager: any = null;
 let BluetoothEscposPrinter: any = null;
@@ -188,7 +189,7 @@ export default function PrinterScreen() {
           </View>
         ) : (
           <EmptyState
-            icon={'\u{1F5A8}\u{FE0F}'}
+            icon="printer.fill"
             title="Belum ada printer"
             subtitle="Scan printer Bluetooth untuk mulai"
           />
@@ -216,7 +217,7 @@ export default function PrinterScreen() {
                 disabled={connecting}
               >
                 <Card style={styles.printerItem}>
-                  <ThemedText style={{ fontSize: 24 }}>{'\u{1F4F6}'}</ThemedText>
+                  <IconSymbol name="wifi" size={24} color={Colors.tint} />
                   <View style={{ flex: 1 }}>
                     <ThemedText type="defaultSemiBold">{item.name || '(tanpa nama)'}</ThemedText>
                     <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>{item.address}</ThemedText>
@@ -230,7 +231,7 @@ export default function PrinterScreen() {
             ListEmptyComponent={
               !scanning ? (
                 <EmptyState
-                  icon={'\u{1F50D}'}
+                  icon="magnifyingglass"
                   title="Tekan Cari Printer"
                   subtitle="Pastikan Bluetooth printer menyala"
                 />
