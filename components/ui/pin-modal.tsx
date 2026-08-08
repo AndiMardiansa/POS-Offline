@@ -1,6 +1,6 @@
 import { Colors } from '@/constants/theme';
-import { useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
@@ -22,13 +22,10 @@ export function PinModal({
   onCancel,
 }: PinModalProps) {
   const [pin, setPin] = useState('');
-  const [shake, setShake] = useState(false);
-  const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
     if (visible) {
       setPin('');
-      setTimeout(() => inputRef.current?.focus(), 300);
     }
   }, [visible]);
 
@@ -83,15 +80,7 @@ export function PinModal({
             ))}
           </View>
 
-          {/* Hidden input for keyboard fallback */}
-          <TextInput
-            ref={inputRef}
-            style={{ position: 'absolute', opacity: 0 }}
-            keyboardType="numeric"
-            maxLength={6}
-            value={pin}
-            onChangeText={(t) => setPin(t.replace(/[^0-9]/g, '').slice(0, 6))}
-          />
+
 
           {/* Numpad */}
           <View style={styles.numpad}>

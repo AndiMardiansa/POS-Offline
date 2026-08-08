@@ -2,7 +2,7 @@ import { DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SQLite from 'expo-sqlite';
-import { View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import 'react-native-reanimated';
 
 import { migrateDbIfNeeded } from '@/services/database';
@@ -16,13 +16,13 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <SQLite.SQLiteProvider databaseName="pos.db" onInit={migrateDbIfNeeded}>
-        <View style={{ flex: 1 }}>
+        <SafeAreaView style={{ flex: 1 }} edges={['top']}>
           <Stack>
             <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
             <Stack.Screen name="transaksi" options={{ headerShown: false }} />
             <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
           </Stack>
-        </View>
+        </SafeAreaView>
         <StatusBar style="dark" />
         <GlobalAlert />
       </SQLite.SQLiteProvider>

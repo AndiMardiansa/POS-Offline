@@ -87,7 +87,7 @@ export default function TransactionScreen() {
       'Pembayaran Berhasil!',
       `Total Pembayaran: Rp ${total.toLocaleString('id-ID')}\nKembalian: Rp ${currentChange.toLocaleString('id-ID')}`,
       [
-        { text: 'Selesai', onPress: () => setStep(1) },
+        { text: 'Selesai', style: 'cancel', onPress: () => setStep(1) },
         { 
           text: 'Cetak Struk', 
           onPress: async () => {
@@ -130,6 +130,7 @@ export default function TransactionScreen() {
     <ThemedView style={[styles.container, { paddingLeft: insets.left, paddingRight: insets.right }]}>
       {step === 1 ? (
         <Step1View
+          products={products}
           categories={categories}
           selectedCategoryId={selectedCategoryId}
           onChangeCategory={setSelectedCategoryId}
@@ -162,6 +163,7 @@ export default function TransactionScreen() {
 }
 
 function Step1View({
+  products,
   categories,
   selectedCategoryId,
   onChangeCategory,
@@ -174,6 +176,7 @@ function Step1View({
   onNext,
   onDone,
 }: {
+  products: Product[];
   categories: { id: number; name: string }[];
   selectedCategoryId: number | null;
   onChangeCategory: (id: number | null) => void;
@@ -186,9 +189,40 @@ function Step1View({
   onNext: () => void;
   onDone: () => void;
 }) {
+  const [scannerInput, setScannerInput] = useState('');
+
+  const handleScanSubmit = () => {
+    const sku = scannerInput.trim();
+    if (!sku) return;
+
+    const product = products.find(p => p.sku === sku);
+    if (product) {
+      if (product.stock > 0) {
+        onAddToCart(product);
+      } else {
+        useAlertStore.getState().showAlert('Stok Habis', `Produk ${product.name} kehabisan stok.`, [], 'error');
+      }
+    } else {
+      useAlertStore.getState().showAlert('Tidak Ditemukan', `Produk dengan SKU/Barcode "${sku}" tidak ditemukan.`, [], 'error');
+    }
+    setScannerInput('');
+  };
+
   return (
     <>
       <View style={styles.leftPanel}>
+        <View style={{ marginBottom: 12 }}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Ketik SKU atau Scan Barcode di sini..."
+            placeholderTextColor={Colors.placeholder}
+            value={scannerInput}
+            onChangeText={setScannerInput}
+            onSubmitEditing={handleScanSubmit}
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        </View>
         <View style={styles.categoryRow}>
           <Pressable
             style={[styles.categoryChip, selectedCategoryId === null && styles.categoryChipActive]}

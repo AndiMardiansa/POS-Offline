@@ -56,6 +56,18 @@ export function GlobalAlert() {
               const isDestructive = btn.style === 'destructive';
               const isCancel = btn.style === 'cancel';
               
+              let dynamicBgColor = undefined;
+              if (isDestructive) {
+                dynamicBgColor = Colors.danger;
+              } else if (!isCancel) {
+                switch (type) {
+                  case 'success': dynamicBgColor = Colors.success; break;
+                  case 'error': dynamicBgColor = Colors.danger; break;
+                  case 'warning': dynamicBgColor = '#FF9500'; break;
+                  default: dynamicBgColor = Colors.tint; break;
+                }
+              }
+
               return (
                 <Button
                   key={index}
@@ -63,7 +75,7 @@ export function GlobalAlert() {
                   variant={isCancel ? 'outline' : 'primary'}
                   style={[
                     styles.button,
-                    isDestructive && !isCancel && { backgroundColor: Colors.danger },
+                    dynamicBgColor ? { backgroundColor: dynamicBgColor, borderColor: dynamicBgColor } : null,
                   ]}
                   onPress={() => {
                     hideAlert();

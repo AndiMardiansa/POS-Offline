@@ -9,6 +9,7 @@ export interface Product {
   image_path: string;
   category_id: number | null;
   category_name: string | null;
+  sku: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -17,8 +18,8 @@ interface ProductState {
   products: Product[];
   loading: boolean;
   loadProducts: (db: SQLiteDatabase, categoryId?: number | null) => Promise<void>;
-  addProduct: (db: SQLiteDatabase, product: { name: string; price: number; stock?: number; image_path?: string; category_id?: number | null }) => Promise<void>;
-  updateProduct: (db: SQLiteDatabase, id: number, product: { name?: string; price?: number; stock?: number; image_path?: string; category_id?: number | null }) => Promise<void>;
+  addProduct: (db: SQLiteDatabase, product: { name: string; price: number; stock?: number; image_path?: string; category_id?: number | null; sku?: string | null }) => Promise<void>;
+  updateProduct: (db: SQLiteDatabase, id: number, product: { name?: string; price?: number; stock?: number; image_path?: string; category_id?: number | null; sku?: string | null }) => Promise<void>;
   deleteProduct: (db: SQLiteDatabase, id: number) => Promise<void>;
 }
 
@@ -44,12 +45,13 @@ export const useProductStore = create<ProductState>((set, get) => ({
 
   addProduct: async (db, product) => {
     await db.runAsync(
-      'INSERT INTO products (name, price, stock, image_path, category_id) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO products (name, price, stock, image_path, category_id, sku) VALUES (?, ?, ?, ?, ?, ?)',
       product.name,
       product.price,
       product.stock || 0,
       product.image_path || '',
-      product.category_id || null
+      product.category_id || null,
+      product.sku || null
     );
     await get().loadProducts(db);
   },
@@ -63,6 +65,7 @@ export const useProductStore = create<ProductState>((set, get) => ({
     if (product.stock !== undefined) { fields.push('stock = ?'); values.push(product.stock); }
     if (product.image_path !== undefined) { fields.push('image_path = ?'); values.push(product.image_path); }
     if (product.category_id !== undefined) { fields.push('category_id = ?'); values.push(product.category_id); }
+    if (product.sku !== undefined) { fields.push('sku = ?'); values.push(product.sku); }
 
     if (fields.length === 0) return;
 

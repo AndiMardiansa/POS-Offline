@@ -3,7 +3,7 @@ import * as SQLite from 'expo-sqlite';
 export type SQLiteDatabase = SQLite.SQLiteDatabase;
 
 export async function migrateDbIfNeeded(db: SQLiteDatabase) {
-  const DATABASE_VERSION = 5;
+  const DATABASE_VERSION = 6;
   const versionRow = await db.getFirstAsync<{ user_version: number }>(
     'PRAGMA user_version'
   );
@@ -100,6 +100,17 @@ export async function migrateDbIfNeeded(db: SQLiteDatabase) {
       // Ignore duplicate column error if stock already exists
     }
     currentDbVersion = 5;
+  }
+
+  if (currentDbVersion === 5) {
+    try {
+      await db.execAsync(`
+        ALTER TABLE products ADD COLUMN sku TEXT;
+      `);
+    } catch (e) {
+      // Ignore if exists
+    }
+    currentDbVersion = 6;
   }
 
   await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION}`);

@@ -41,6 +41,7 @@ export default function ProductsScreen() {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [stock, setStock] = useState('0');
+  const [sku, setSku] = useState('');
   const [imagePath, setImagePath] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
 
@@ -77,6 +78,7 @@ export default function ProductsScreen() {
     setName('');
     setPrice('');
     setStock('0');
+    setSku('');
     setImagePath('');
     setSelectedCategoryId(null);
     setModalVisible(true);
@@ -87,6 +89,7 @@ export default function ProductsScreen() {
     setName(product.name);
     setPrice(product.price.toString());
     setStock(product.stock.toString());
+    setSku(product.sku || '');
     setImagePath(product.image_path);
     setSelectedCategoryId(product.category_id);
     setModalVisible(true);
@@ -103,6 +106,7 @@ export default function ProductsScreen() {
         name,
         price: parseFloat(price),
         stock: parseInt(stock, 10) || 0,
+        sku: sku || null,
         image_path: imagePath,
         category_id: selectedCategoryId,
       });
@@ -111,6 +115,7 @@ export default function ProductsScreen() {
         name,
         price: parseFloat(price),
         stock: parseInt(stock, 10) || 0,
+        sku: sku || null,
         image_path: imagePath,
         category_id: selectedCategoryId,
       });
@@ -175,6 +180,11 @@ export default function ProductsScreen() {
                 <ThemedText style={{ fontSize: 11, color: item.stock > 0 ? Colors.tint : Colors.danger }}>
                   Stok: {item.stock}
                 </ThemedText>
+                {item.sku && (
+                  <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>
+                    SKU: {item.sku}
+                  </ThemedText>
+                )}
                 {item.category_name && (
                   <Badge label={item.category_name} variant="info" />
                 )}
@@ -223,6 +233,17 @@ export default function ProductsScreen() {
                 placeholderTextColor={Colors.disabled}
                 value={name}
                 onChangeText={setName}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <ThemedText style={styles.label}>SKU / Barcode</ThemedText>
+              <TextInput
+                style={styles.input}
+                placeholder="Scan barcode atau ketik manual"
+                placeholderTextColor={Colors.disabled}
+                value={sku}
+                onChangeText={setSku}
               />
             </View>
 
