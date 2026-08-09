@@ -191,22 +191,6 @@ export default function DashboardScreen() {
             </View>
           </Card>
 
-          {/* Ringkasan angka */}
-          <View style={styles.cardsRow}>
-            <Card style={{ flex: 1 }} padding={16}>
-              <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>7 Hari</ThemedText>
-              <ThemedText type="title" style={{ fontSize: 16, marginTop: 4 }}>
-                {formatRupiah(summary.week)}
-              </ThemedText>
-            </Card>
-            <Card style={{ flex: 1 }} padding={16}>
-              <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>Bulan Ini</ThemedText>
-              <ThemedText type="title" style={{ fontSize: 16, marginTop: 4 }}>
-                {formatRupiah(summary.month)}
-              </ThemedText>
-            </Card>
-          </View>
-
           {/* Quick Actions Grid */}
           <View style={styles.quickGrid}>
             <Pressable

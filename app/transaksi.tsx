@@ -72,11 +72,12 @@ export default function TransactionScreen() {
   const { printerTarget } = usePrinterStore();
 
   const handleCheckout = async () => {
-    if (cart.length === 0) return;
-    if (paymentMethod === 'tunai' && parsedAmount < total) return;
-    
-    const dailySeq = await checkout(db, paymentMethod, parsedAmount || total);
-    setPaymentAmount('');
+    try {
+      if (cart.length === 0) return;
+      if (paymentMethod === 'tunai' && parsedAmount < total) return;
+      
+      const dailySeq = await checkout(db, paymentMethod, parsedAmount || total);
+      setPaymentAmount('');
 
     const currentCart = [...cart];
     const currentMethod = paymentMethod;
@@ -116,8 +117,11 @@ export default function TransactionScreen() {
           }
         }
       ],
-      'success'
-    );
+      );
+    } catch (e: any) {
+      console.error('Checkout error:', e);
+      useAlertStore.getState().showAlert('Gagal', e?.message || 'Terjadi kesalahan saat memproses pembayaran', [], 'error');
+    }
   };
 
   const handleSelesaiMenjual = () => {
@@ -401,9 +405,22 @@ function Step2View({
               <ThemedText style={{ fontSize: 11, color: Colors.placeholder, marginBottom: 4 }}>
                 Jumlah Bayar
               </ThemedText>
-              <ThemedText style={styles.amountText}>
-                Rp {formatRupiah(paymentAmount)}
-              </ThemedText>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
+                <ThemedText style={[styles.amountText, { paddingRight: 4, paddingBottom: 2 }]}>
+                  Rp
+                </ThemedText>
+                <TextInput
+                  style={styles.amountInput}
+                  value={formatRupiah(paymentAmount)}
+                  onChangeText={(text) => {
+                    const raw = text.replace(/[^0-9]/g, '');
+                    onSetAmount(raw);
+                  }}
+                  keyboardType="numeric"
+                  autoFocus={true}
+                  showSoftInputOnFocus={false}
+                />
+              </View>
             </Card>
 
             {paymentAmount.length > 0 && parsedAmount >= total && (
@@ -740,7 +757,22 @@ const styles = StyleSheet.create({
   },
   paymentBtnActive: { backgroundColor: Colors.tint },
 
-  amountText: { fontSize: 28, lineHeight: 34, fontWeight: 'bold', textAlign: 'right' },
+  amountText: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: 'bold',
+    textAlign: 'right',
+    color: Colors.text,
+  },
+  amountInput: {
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: 'bold',
+    textAlign: 'right',
+    color: Colors.text,
+    minWidth: 100,
+    outlineStyle: 'none',
+  },
   changeRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

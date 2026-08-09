@@ -18,6 +18,8 @@ import {
   deleteTransactions,
   exportTransactionsToCSV,
   shareFile,
+  backupDatabaseToJson,
+  pickAndRestoreDatabase
 } from '@/services/export';
 import { useRouter } from 'expo-router';
 
@@ -30,8 +32,10 @@ export default function DataManagementScreen() {
 
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [pinModalVisible, setPinModalVisible] = useState(false);
-  const [pendingDeleteAction, setPendingDeleteAction] = useState<'all' | 'period' | null>(null);
+  const [pendingDeleteAction, setPendingDeleteAction] = useState<'all' | 'period' | 'restore' | null>(null);
 
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
@@ -71,6 +75,57 @@ export default function DataManagementScreen() {
     }
   };
 
+  const handleBackup = async () => {
+    setBackingUp(true);
+    try {
+      const fileUri = await backupDatabaseToJson(db);
+      await shareFile(fileUri, 'application/json');
+    } catch (e: any) {
+      useAlertStore.getState().showAlert('Gagal', e?.message ?? 'Backup gagal');
+    } finally {
+      setBackingUp(false);
+    }
+  };
+
+  const handleRestore = () => {
+    if (ownerPin) {
+      setPendingDeleteAction('restore');
+      setPinModalVisible(true);
+    } else {
+      confirmRestore();
+    }
+  };
+
+  const confirmRestore = () => {
+    useAlertStore.getState().showAlert(
+      'Restore Database',
+      'Yakin ingin me-restore database? Tindakan ini akan MENGHAPUS semua data saat ini dan menggantinya dengan data dari file backup.',
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Restore',
+          style: 'destructive',
+          onPress: async () => {
+            setRestoring(true);
+            try {
+              const success = await pickAndRestoreDatabase(db);
+              if (success) {
+                useAlertStore.getState().showAlert(
+                  'Berhasil', 
+                  'Database berhasil direstore! Muat ulang (reload) aplikasi untuk melihat perubahan.'
+                );
+              }
+            } catch (e: any) {
+              useAlertStore.getState().showAlert('Gagal', e?.message ?? 'Gagal me-restore database');
+            } finally {
+              setRestoring(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const handleDeleteAll = () => {
     if (ownerPin) {
       setPendingDeleteAction('all');
@@ -94,8 +149,9 @@ export default function DataManagementScreen() {
             try {
               const count = await deleteTransactions(db);
               useAlertStore.getState().showAlert('Berhasil', `${count} transaksi berhasil dihapus`);
-            } catch {
-              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi');
+            } catch (e: any) {
+              console.error('Delete All Error:', e);
+              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi: ' + (e?.message || String(e)));
             } finally {
               setDeleting(false);
             }
@@ -132,8 +188,9 @@ export default function DataManagementScreen() {
                 formatDateInput(endDate)
               );
               useAlertStore.getState().showAlert('Berhasil', `${count} transaksi berhasil dihapus`);
-            } catch {
-              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi');
+            } catch (e: any) {
+              console.error('Delete Period Error:', e);
+              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi: ' + (e?.message || String(e)));
             } finally {
               setDeleting(false);
             }
@@ -150,6 +207,8 @@ export default function DataManagementScreen() {
         confirmDeleteAll();
       } else if (pendingDeleteAction === 'period') {
         confirmDeleteByPeriod();
+      } else if (pendingDeleteAction === 'restore') {
+        confirmRestore();
       }
       setPendingDeleteAction(null);
     } else {
@@ -236,6 +295,38 @@ export default function DataManagementScreen() {
           />
         </View>
         {exporting && <ActivityIndicator size="small" color={Colors.tint} />}
+      </Card>
+
+      {/* Backup & Restore section */}
+      <Card padding={16} style={{ marginBottom: 16, gap: 12 }}>
+        <View style={styles.sectionHeader}>
+          <IconSymbol name="archivebox.fill" size={24} color={Colors.tint} />
+          <ThemedText type="defaultSemiBold" style={{ fontSize: 16 }}>Backup & Restore Database</ThemedText>
+        </View>
+
+        <ThemedText style={{ fontSize: 13, color: Colors.secondary, marginBottom: 8 }}>
+          Backup seluruh data (produk, pengaturan, dan transaksi) ke dalam file JSON, atau restore data dari file backup.
+        </ThemedText>
+
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Button
+            title="Backup Database"
+            size="sm"
+            style={{ flex: 1 }}
+            onPress={handleBackup}
+            disabled={backingUp || restoring}
+          />
+          <Button
+            title="Restore Database"
+            variant="outline"
+            size="sm"
+            style={{ flex: 1, borderColor: Colors.danger }}
+            textStyle={{ color: Colors.danger }}
+            onPress={handleRestore}
+            disabled={backingUp || restoring}
+          />
+        </View>
+        {(backingUp || restoring) && <ActivityIndicator size="small" color={Colors.tint} />}
       </Card>
 
       {/* Delete section */}

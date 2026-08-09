@@ -1,6 +1,6 @@
 import { Colors } from '@/constants/theme';
-import { useEffect, useState } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState, useRef } from 'react';
+import { Modal, Pressable, StyleSheet, View, TextInput } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
@@ -22,10 +22,14 @@ export function PinModal({
   onCancel,
 }: PinModalProps) {
   const [pin, setPin] = useState('');
+  const inputRef = useRef<TextInput>(null);
 
   useEffect(() => {
     if (visible) {
       setPin('');
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 100);
     }
   }, [visible]);
 
@@ -68,7 +72,7 @@ export function PinModal({
           </View>
 
           {/* PIN dots */}
-          <View style={styles.dotsRow}>
+          <Pressable style={styles.dotsRow} onPress={() => inputRef.current?.focus()}>
             {Array.from({ length: 6 }).map((_, i) => (
               <View
                 key={i}
@@ -78,7 +82,20 @@ export function PinModal({
                 ]}
               />
             ))}
-          </View>
+          </Pressable>
+
+          <TextInput
+            ref={inputRef}
+            style={{ position: 'absolute', opacity: 0, width: 1, height: 1 }}
+            value={pin}
+            onChangeText={(text) => {
+              const raw = text.replace(/[^0-9]/g, '').slice(0, 6);
+              setPin(raw);
+            }}
+            keyboardType="numeric"
+            autoFocus
+            showSoftInputOnFocus={false}
+          />
 
 
 

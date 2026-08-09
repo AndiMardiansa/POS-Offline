@@ -126,12 +126,16 @@ export default function HistoryScreen() {
           text: 'Hapus',
           style: 'destructive',
           onPress: async () => {
-            await db.withExclusiveTransactionAsync(async (txn) => {
-              await txn.runAsync('DELETE FROM transaction_items WHERE transaction_id = ?', t.id);
-              await txn.runAsync('DELETE FROM transactions WHERE id = ?', t.id);
-            });
-            loadTransactions(db, period, page);
-            setSelected(null);
+            try {
+              await db.runAsync('DELETE FROM transaction_items WHERE transaction_id = ?', t.id);
+              await db.runAsync('DELETE FROM transactions WHERE id = ?', t.id);
+              loadTransactions(db, period, page);
+              setSelected(null);
+              useAlertStore.getState().showAlert('Berhasil', 'Transaksi berhasil dihapus');
+            } catch (e: any) {
+              console.error('Delete Transaction Error:', e);
+              useAlertStore.getState().showAlert('Gagal', 'Gagal menghapus transaksi: ' + (e?.message || String(e)));
+            }
           },
         },
       ]

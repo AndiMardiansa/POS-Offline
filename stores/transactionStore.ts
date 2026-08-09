@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { SQLiteDatabase } from '@/services/database';
+import { useProductStore } from './productStore';
 
 export interface CartItem {
   product_id: number;
@@ -120,38 +121,34 @@ export const useTransactionStore = create<TransactionState>((set, get) => ({
     const change = paymentAmount - total;
 
     let transactionId = 0;
-    await db.withExclusiveTransactionAsync(async (txn) => {
-      const result = await txn.runAsync(
-        'INSERT INTO transactions (total, payment_method, payment_amount, change) VALUES (?, ?, ?, ?)',
-        total,
-        paymentMethod,
-        paymentAmount,
-        change >= 0 ? change : 0
-      );
-      transactionId = result.lastInsertRowId as number;
+    const result = await db.runAsync(
+      'INSERT INTO transactions (total, payment_method, payment_amount, change) VALUES (?, ?, ?, ?)',
+      total,
+      paymentMethod,
+      paymentAmount,
+      change >= 0 ? change : 0
+    );
+    transactionId = result.lastInsertRowId as number;
 
-      for (const item of cart) {
-        await txn.runAsync(
-          'INSERT INTO transaction_items (transaction_id, product_id, product_name, product_price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?)',
-          transactionId,
-          item.product_id,
-          item.product_name,
-          item.product_price,
-          item.quantity,
-          item.subtotal
-        );
-        await txn.runAsync(
-          'UPDATE products SET stock = stock - ? WHERE id = ?',
-          item.quantity,
-          item.product_id
-        );
-      }
-    });
+    for (const item of cart) {
+      await db.runAsync(
+        'INSERT INTO transaction_items (transaction_id, product_id, product_name, product_price, quantity, subtotal) VALUES (?, ?, ?, ?, ?, ?)',
+        transactionId,
+        item.product_id,
+        item.product_name,
+        item.product_price,
+        item.quantity,
+        item.subtotal
+      );
+      await db.runAsync(
+        'UPDATE products SET stock = stock - ? WHERE id = ?',
+        item.quantity,
+        item.product_id
+      );
+    }
 
     set({ cart: [] });
     await get().loadTransactions(db);
-    
-    const { useProductStore } = require('./productStore');
     await useProductStore.getState().loadProducts(db);
 
     const countResult = await db.getFirstAsync<{ count: number }>(

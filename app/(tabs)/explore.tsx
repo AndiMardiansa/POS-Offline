@@ -8,6 +8,7 @@ import {
   FlatList,
   Image,
   Modal,
+  Platform,
   Pressable,
   StyleSheet,
   TextInput,
@@ -55,21 +56,28 @@ export default function ProductsScreen() {
   }, [db, loadProducts, loadCategories]);
 
   const pickImage = async () => {
+    const isWeb = Platform.OS === 'web';
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       quality: 0.7,
+      base64: isWeb,
       legacy: true,
     });
 
     if (!result.canceled && result.assets[0]) {
-      const uri = result.assets[0].uri;
-      const ext = uri.split('.').pop() ?? 'jpg';
-      const dir = new Directory(Paths.document, 'products');
-      dir.create({ intermediates: true, idempotent: true });
-      const file = new File(dir, `${Date.now()}.${ext}`);
-      const source = new File(uri);
-      source.copy(file);
-      setImagePath(file.uri);
+      const asset = result.assets[0];
+      if (isWeb) {
+        setImagePath(`data:image/jpeg;base64,${asset.base64}`);
+      } else {
+        const uri = asset.uri;
+        const ext = uri.split('.').pop() ?? 'jpg';
+        const dir = new Directory(Paths.document, 'products');
+        dir.create({ intermediates: true, idempotent: true });
+        const file = new File(dir, `${Date.now()}.${ext}`);
+        const source = new File(uri);
+        source.copy(file);
+        setImagePath(file.uri);
+      }
     }
   };
 
