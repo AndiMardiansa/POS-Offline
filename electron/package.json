@@ -1,0 +1,31 @@
+{
+  "name": "pos-offline-desktop",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --windows"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.rumahmakan.posoffline",
+    "productName": "KasirKu",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      "../dist/**/*"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  }
+}
