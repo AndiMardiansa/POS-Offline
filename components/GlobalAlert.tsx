@@ -1,5 +1,5 @@
-import React from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import React, { useEffect } from 'react';
+import { Modal, StyleSheet, View, Platform } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
@@ -10,6 +10,25 @@ import { useAlertStore } from '@/stores/alertStore';
 
 export function GlobalAlert() {
   const { visible, title, message, type, buttons, hideAlert } = useAlertStore();
+
+  useEffect(() => {
+    if (visible && Platform.OS === 'web') {
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const primaryBtn = buttons.length > 1 ? buttons.find(b => b.style !== 'cancel') || buttons[buttons.length - 1] : buttons[0];
+          if (primaryBtn) {
+            hideAlert();
+            if (primaryBtn.onPress) {
+              setTimeout(primaryBtn.onPress, 100);
+            }
+          }
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [visible, buttons, hideAlert]);
 
   if (!visible) return null;
 

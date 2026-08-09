@@ -225,6 +225,8 @@ function Step1View({
             onSubmitEditing={handleScanSubmit}
             autoCapitalize="none"
             autoCorrect={false}
+            autoFocus={true}
+            showSoftInputOnFocus={false}
           />
         </View>
         <View style={styles.categoryRow}>
@@ -419,6 +421,7 @@ function Step2View({
                   keyboardType="numeric"
                   autoFocus={true}
                   showSoftInputOnFocus={false}
+                  onSubmitEditing={onConfirm}
                 />
               </View>
             </Card>

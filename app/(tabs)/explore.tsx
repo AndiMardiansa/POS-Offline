@@ -2,7 +2,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import * as ScreenOrientation from 'expo-screen-orientation';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   Alert,
   FlatList,
@@ -50,6 +50,11 @@ export default function ProductsScreen() {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
 
+  const nameRef = useRef<TextInput>(null);
+  const priceRef = useRef<TextInput>(null);
+  const stockRef = useRef<TextInput>(null);
+  const skuRef = useRef<TextInput>(null);
+
   useEffect(() => {
     loadProducts(db);
     loadCategories(db);
@@ -90,6 +95,7 @@ export default function ProductsScreen() {
     setImagePath('');
     setSelectedCategoryId(null);
     setModalVisible(true);
+    setTimeout(() => nameRef.current?.focus(), 100);
   };
 
   const openEdit = (product: Product) => {
@@ -98,9 +104,10 @@ export default function ProductsScreen() {
     setPrice(product.price.toString());
     setStock(product.stock.toString());
     setSku(product.sku || '');
-    setImagePath(product.image_path);
+    setImagePath(product.image_path || '');
     setSelectedCategoryId(product.category_id);
     setModalVisible(true);
+    setTimeout(() => nameRef.current?.focus(), 100);
   };
 
   const handleSave = async () => {
@@ -234,24 +241,29 @@ export default function ProductsScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <ThemedText style={styles.label}>Nama Produk</ThemedText>
+              <ThemedText style={styles.label}>Nama Produk *</ThemedText>
               <TextInput
+                ref={nameRef}
                 style={styles.input}
-                placeholder="cth: Nasi Goreng"
+                placeholder="cth: Kopi Susu"
                 placeholderTextColor={Colors.disabled}
                 value={name}
                 onChangeText={setName}
+                onSubmitEditing={() => priceRef.current?.focus()}
+                blurOnSubmit={false}
               />
             </View>
 
             <View style={styles.inputGroup}>
               <ThemedText style={styles.label}>SKU / Barcode</ThemedText>
               <TextInput
+                ref={skuRef}
                 style={styles.input}
                 placeholder="Scan barcode atau ketik manual"
                 placeholderTextColor={Colors.disabled}
                 value={sku}
                 onChangeText={setSku}
+                onSubmitEditing={handleSave}
               />
             </View>
 
@@ -259,24 +271,30 @@ export default function ProductsScreen() {
               <View style={[styles.inputGroup, { flex: 1 }]}>
                 <ThemedText style={styles.label}>Harga</ThemedText>
                 <TextInput
+                  ref={priceRef}
                   style={styles.input}
                   placeholder="cth: 15000"
                   placeholderTextColor={Colors.disabled}
                   keyboardType="numeric"
                   value={price}
                   onChangeText={setPrice}
+                  onSubmitEditing={() => stockRef.current?.focus()}
+                  blurOnSubmit={false}
                 />
               </View>
 
               <View style={[styles.inputGroup, { flex: 1 }]}>
                 <ThemedText style={styles.label}>Stok</ThemedText>
                 <TextInput
+                  ref={stockRef}
                   style={styles.input}
                   placeholder="0"
                   placeholderTextColor={Colors.disabled}
                   keyboardType="numeric"
                   value={stock}
                   onChangeText={setStock}
+                  onSubmitEditing={() => skuRef.current?.focus()}
+                  blurOnSubmit={false}
                 />
               </View>
             </View>

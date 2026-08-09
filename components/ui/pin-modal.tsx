@@ -95,6 +95,7 @@ export function PinModal({
             keyboardType="numeric"
             autoFocus
             showSoftInputOnFocus={false}
+            onSubmitEditing={handleConfirm}
           />
 
 
