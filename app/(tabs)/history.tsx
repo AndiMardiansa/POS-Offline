@@ -18,7 +18,7 @@ import { useAlertStore } from '@/stores/alertStore';
 import { PinModal } from '@/components/ui/pin-modal';
 import { printReceipt } from '@/services/print';
 import { useRouter } from 'expo-router';
-import { Colors } from '@/constants/theme';
+import { Colors, Shadows } from '@/constants/theme';
 
 export default function HistoryScreen() {
   useLockOrientation(ScreenOrientation.OrientationLock.PORTRAIT_UP);
@@ -174,24 +174,24 @@ export default function HistoryScreen() {
         </Pressable>
 
         <Card style={{ marginBottom: 16 }}>
-          <ThemedText type="title" style={{ marginBottom: 12 }}>Detail Transaksi</ThemedText>
+          <ThemedText style={[styles.largeTitle, { marginBottom: 12 }]}>Detail Transaksi</ThemedText>
           <View style={styles.detailRow}>
-            <ThemedText style={{ color: Colors.placeholder }}>Tanggal</ThemedText>
+            <ThemedText style={{ color: Colors.secondaryLabel }}>Tanggal</ThemedText>
             <ThemedText type="defaultSemiBold">{formatDate(selected.created_at)}</ThemedText>
           </View>
           <View style={styles.detailRow}>
-            <ThemedText style={{ color: Colors.placeholder }}>Pembayaran</ThemedText>
+            <ThemedText style={{ color: Colors.secondaryLabel }}>Pembayaran</ThemedText>
             <Badge
               label={selected.payment_method.toUpperCase()}
               variant={selected.payment_method === 'qris' ? 'info' : 'success'}
             />
           </View>
           <View style={styles.detailRow}>
-            <ThemedText style={{ color: Colors.placeholder }}>Bayar</ThemedText>
+            <ThemedText style={{ color: Colors.secondaryLabel }}>Bayar</ThemedText>
             <ThemedText type="defaultSemiBold">Rp {selected.payment_amount.toLocaleString()}</ThemedText>
           </View>
           <View style={styles.detailRow}>
-            <ThemedText style={{ color: Colors.placeholder }}>Kembalian</ThemedText>
+            <ThemedText style={{ color: Colors.secondaryLabel }}>Kembalian</ThemedText>
             <ThemedText type="defaultSemiBold">Rp {selected.change.toLocaleString()}</ThemedText>
           </View>
         </Card>
@@ -202,7 +202,7 @@ export default function HistoryScreen() {
           keyExtractor={(item) => item.id.toString()}
           contentContainerStyle={{ gap: 6 }}
           renderItem={({ item }) => (
-            <Card padding={10}>
+            <Card padding={12}>
               <View style={styles.detailRow}>
                 <ThemedText style={{ flex: 2 }}>{item.product_name}</ThemedText>
                 <ThemedText style={{ flex: 1, textAlign: 'center' }}>{item.quantity}x</ThemedText>
@@ -255,7 +255,7 @@ export default function HistoryScreen() {
 
   return (
     <ThemedView style={[styles.container, { paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
-      <ThemedText type="title" style={{ marginBottom: 12 }}>Riwayat Transaksi</ThemedText>
+      <ThemedText style={[styles.largeTitle, { marginBottom: 12 }]}>Riwayat Transaksi</ThemedText>
 
       <View style={styles.filterRow}>
         {periods.map((p) => (
@@ -288,7 +288,7 @@ export default function HistoryScreen() {
                     variant={item.payment_method === 'qris' ? 'info' : 'success'}
                   />
                 </View>
-                <ThemedText style={{ color: Colors.placeholder, fontSize: 12 }}>
+                <ThemedText style={{ color: Colors.secondaryLabel, fontSize: 12 }}>
                   {formatDate(item.created_at)}
                 </ThemedText>
                 <ThemedText type="defaultSemiBold">
@@ -326,31 +326,36 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   backRow: { marginBottom: 16 },
   filterRow: {
     flexDirection: 'row',
-    gap: 6,
-    marginBottom: 4,
+    gap: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+    marginBottom: 12,
+    paddingHorizontal: 4,
   },
   filterBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.card,
+    paddingVertical: 10,
+    paddingHorizontal: 2,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   filterBtnActive: {
-    backgroundColor: Colors.tint,
-    borderColor: Colors.tint,
+    borderBottomColor: Colors.brand,
   },
   filterBtnText: {
-    fontSize: 12,
-    color: Colors.text,
+    fontSize: 14,
+    color: Colors.secondaryLabel,
     fontWeight: '500',
   },
   filterBtnTextActive: {
-    color: '#fff',
+    color: Colors.brand,
+    fontWeight: '700',
   },
   transactionCard: {
     flexDirection: 'row',

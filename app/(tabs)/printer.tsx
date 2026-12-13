@@ -157,22 +157,22 @@ export default function PrinterScreen() {
 
   return (
     <ThemedView style={[styles.container, { paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
-      <ThemedText type="title" style={{ marginBottom: 16 }}>Printer</ThemedText>
+      <ThemedText style={[styles.largeTitle, { marginBottom: 16 }]}>Printer</ThemedText>
 
       <Card style={{ marginBottom: 16 }}>
         <ThemedText type="defaultSemiBold" style={{ marginBottom: 8 }}>Status Printer</ThemedText>
         {printerName ? (
           <View style={{ gap: 4 }}>
             <View style={styles.statusRow}>
-              <ThemedText style={{ color: Colors.placeholder }}>Nama</ThemedText>
+              <ThemedText style={{ color: Colors.secondaryLabel }}>Nama</ThemedText>
               <ThemedText type="defaultSemiBold">{printerName}</ThemedText>
             </View>
             <View style={styles.statusRow}>
-              <ThemedText style={{ color: Colors.placeholder }}>Alamat</ThemedText>
+              <ThemedText style={{ color: Colors.secondaryLabel }}>Alamat</ThemedText>
               <ThemedText style={{ fontSize: 12 }}>{printerTarget}</ThemedText>
             </View>
             <View style={styles.statusRow}>
-              <ThemedText style={{ color: Colors.placeholder }}>Status</ThemedText>
+              <ThemedText style={{ color: Colors.secondaryLabel }}>Status</ThemedText>
               <Badge
                 label={connected ? 'Terhubung' : 'Tidak Terhubung'}
                 variant={connected ? 'success' : 'warning'}
@@ -220,7 +220,7 @@ export default function PrinterScreen() {
                   <IconSymbol name="wifi" size={24} color={Colors.tint} />
                   <View style={{ flex: 1 }}>
                     <ThemedText type="defaultSemiBold">{item.name || '(tanpa nama)'}</ThemedText>
-                    <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>{item.address}</ThemedText>
+                    <ThemedText style={{ fontSize: 11, color: Colors.secondaryLabel }}>{item.address}</ThemedText>
                   </View>
                   <ThemedText style={{ color: Colors.tint, fontWeight: '600' }}>
                     {connecting ? '...' : 'Hubungkan'}
@@ -255,6 +255,7 @@ export default function PrinterScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   statusRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',

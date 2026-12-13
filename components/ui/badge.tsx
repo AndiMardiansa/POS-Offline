@@ -13,14 +13,14 @@ export function Badge({ label, variant = 'info' }: BadgeProps) {
       ? Colors.successBg
       : variant === 'warning'
         ? Colors.warningBg
-        : '#e3f2fd';
+        : Colors.brandSoft;
 
   const textColor =
     variant === 'success'
       ? Colors.success
       : variant === 'warning'
         ? Colors.warning
-        : Colors.tint;
+        : Colors.brand;
 
   return (
     <View style={[styles.badge, { backgroundColor: bgColor }]}>

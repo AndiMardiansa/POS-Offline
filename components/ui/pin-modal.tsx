@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 12,
-    color: Colors.placeholder,
+    color: Colors.secondaryLabel,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -215,10 +215,10 @@ const styles = StyleSheet.create({
   numpadKey: {
     flex: 1,
     height: 52,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.borderLight,
+    backgroundColor: Colors.systemGray5,
   },
   numpadKeyPressed: {
     backgroundColor: Colors.border,
@@ -235,14 +235,14 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
-    backgroundColor: Colors.borderLight,
+    backgroundColor: Colors.systemGray5,
   },
   confirmBtn: {
     flex: 1,
     padding: 14,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
     backgroundColor: Colors.tint,
   },

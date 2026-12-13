@@ -16,7 +16,7 @@ export function Card({ style, padding = 16, children, ...rest }: CardProps) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: Colors.card,
-    borderRadius: 14,
+    borderRadius: 16,
     ...Shadows.sm,
   },
 });

@@ -227,7 +227,7 @@ export default function DataManagementScreen() {
         </View>
       </Pressable>
 
-      <ThemedText type="title" style={{ marginBottom: 20 }}>Manajemen Data</ThemedText>
+      <ThemedText style={[styles.largeTitle, { marginBottom: 20 }]}>Manajemen Data</ThemedText>
 
       {/* Export section */}
       <Card padding={16} style={{ marginBottom: 16, gap: 12 }}>
@@ -304,7 +304,7 @@ export default function DataManagementScreen() {
           <ThemedText type="defaultSemiBold" style={{ fontSize: 16 }}>Backup & Restore Database</ThemedText>
         </View>
 
-        <ThemedText style={{ fontSize: 13, color: Colors.secondary, marginBottom: 8 }}>
+        <ThemedText style={{ fontSize: 13, color: Colors.secondaryLabel, marginBottom: 8 }}>
           Backup seluruh data (produk, pengaturan, dan transaksi) ke dalam file JSON, atau restore data dari file backup.
         </ThemedText>
 
@@ -360,6 +360,7 @@ export default function DataManagementScreen() {
             variant="outline"
             size="sm"
             style={{ flex: 1, borderColor: Colors.danger }}
+            textStyle={{ color: Colors.danger }}
             onPress={handleDeleteByPeriod}
             disabled={deleting}
           />
@@ -390,6 +391,7 @@ export default function DataManagementScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   backRow: { marginBottom: 12 },
   sectionHeader: {
     flexDirection: 'row',
@@ -403,14 +405,13 @@ const styles = StyleSheet.create({
   },
   dateLabel: {
     fontSize: 11,
-    color: Colors.placeholder,
+    color: Colors.secondaryLabel,
     marginBottom: 4,
   },
   dateInput: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 8,
-    padding: 10,
-    backgroundColor: Colors.card,
+    borderWidth: 0,
+    borderRadius: 12,
+    padding: 12,
+    backgroundColor: Colors.systemGray6,
   },
 });

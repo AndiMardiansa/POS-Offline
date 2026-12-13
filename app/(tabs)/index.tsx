@@ -8,9 +8,11 @@ import { ThemedText } from '@/components/themed-text';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { GradientView } from '@/components/ui/gradient-view';
 import { useLockOrientation } from '@/hooks/use-orientation';
 import { useSettingsStore } from '@/stores/settingsStore';
-import { Colors } from '@/constants/theme';
+import { Colors, Shadows } from '@/constants/theme';
 
 const DAY_LABELS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 const HARI_INI = 'Hari Ini';
@@ -123,7 +125,7 @@ export default function DashboardScreen() {
       <View style={styles.brand}>
         <IconSymbol name="storefront.fill" size={36} color={Colors.tint} />
         <View>
-          <ThemedText type="title" style={{ fontSize: 24 }}>{storeName}</ThemedText>
+          <ThemedText style={styles.largeTitle}>{storeName}</ThemedText>
           <ThemedText style={styles.brandSub}>{businessType}</ThemedText>
         </View>
       </View>
@@ -135,46 +137,54 @@ export default function DashboardScreen() {
           {/* Stat cards row */}
           <View style={styles.cardsRow}>
             <Card style={styles.statCard} padding={12}>
-              <IconSymbol name="shippingbox.fill" size={26} color="#FF9500" />
+              <View style={[styles.iconTile, { backgroundColor: '#FF95001A' }]}>
+                <IconSymbol name="shippingbox.fill" size={22} color="#FF9500" />
+              </View>
               <ThemedText style={[styles.statNumber, { marginTop: 4 }]}>{summary.productCount}</ThemedText>
               <ThemedText style={styles.statLabel}>Produk</ThemedText>
             </Card>
             <Card style={styles.statCard} padding={12}>
-              <IconSymbol name="receipt.fill" size={26} color="#34C759" />
+              <View style={[styles.iconTile, { backgroundColor: '#34C7591A' }]}>
+                <IconSymbol name="receipt.fill" size={22} color="#34C759" />
+              </View>
               <ThemedText style={[styles.statNumber, { marginTop: 4 }]}>{summary.todayCount}</ThemedText>
               <ThemedText style={styles.statLabel}>Transaksi</ThemedText>
             </Card>
             <Card style={styles.statCard} padding={12}>
-              <IconSymbol name="chart.bar.fill" size={26} color="#AF52DE" />
+              <View style={[styles.iconTile, { backgroundColor: '#AF52DE1A' }]}>
+                <IconSymbol name="chart.bar.fill" size={22} color="#AF52DE" />
+              </View>
               <ThemedText style={[styles.statNumber, { marginTop: 4 }]}>{summary.itemsSoldToday}</ThemedText>
               <ThemedText style={styles.statLabel}>Item Terjual</ThemedText>
             </Card>
           </View>
 
-          {/* Perbandingan Hari Ini vs Kemarin */}
-          <Card padding={16}>
+          {/* Kartu Omset Hari Ini — gradasi ungu Snapsale */}
+          <GradientView style={styles.revenueCard}>
+            <View style={styles.revenueDeco1} />
+            <View style={styles.revenueDeco2} />
             <View style={styles.compHeader}>
               <View>
-                <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>Penjualan Hari Ini</ThemedText>
-                <ThemedText type="title" style={{ fontSize: 24, marginTop: 4 }}>
+                <ThemedText style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)' }}>Penjualan Hari Ini</ThemedText>
+                <ThemedText style={{ fontSize: 28, fontWeight: '700', marginTop: 4, color: '#fff' }}>
                   {formatRupiah(summary.today)}
                 </ThemedText>
               </View>
-              <View style={[styles.badge, { backgroundColor: isUp ? '#e8f5e9' : '#fce4ec' }]}>
-                <ThemedText style={{ fontSize: 13, color: isUp ? '#2e7d32' : '#d32f2f', fontWeight: '700' }}>
+              <View style={[styles.badge, { backgroundColor: 'rgba(255,255,255,0.25)' }]}>
+                <ThemedText style={{ fontSize: 13, color: '#fff', fontWeight: '700' }}>
                   {isUp ? '\u25B2' : '\u25BC'} {Math.abs(percentChange).toFixed(1)}%
                 </ThemedText>
               </View>
             </View>
             <View style={styles.compSub}>
-              <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>
+              <ThemedText style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)' }}>
                 Kemarin: {formatRupiah(summary.yesterday)}
               </ThemedText>
-              <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>
+              <ThemedText style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)' }}>
                 Rata-rata: {formatRupiah(summary.avgPerTransaction)}/trx
               </ThemedText>
             </View>
-          </Card>
+          </GradientView>
 
           {/* Grafik 7 Hari */}
           <Card padding={16}>
@@ -183,7 +193,7 @@ export default function DashboardScreen() {
               {summary.weekTrend.map((d, i) => (
                 <View key={i} style={styles.chartCol}>
                   <View style={styles.barWrapper}>
-                    <View style={[styles.bar, { height: `${(d.total / maxTrend) * 100}%`, backgroundColor: d.label === HARI_INI ? Colors.tint : '#c8e6c9' }]} />
+                    <View style={[styles.bar, { height: `${(d.total / maxTrend) * 100}%`, backgroundColor: d.label === HARI_INI ? Colors.tint : Colors.disabled }]} />
                   </View>
                   <ThemedText style={styles.barLabel}>{d.label === HARI_INI ? 'Sekarang' : d.label}</ThemedText>
                 </View>
@@ -193,13 +203,10 @@ export default function DashboardScreen() {
 
           {/* Quick Actions Grid */}
           <View style={styles.quickGrid}>
-            <Pressable
-              style={({ pressed }) => [styles.quickBtn, { opacity: pressed ? 0.85 : 1 }]}
-              onPress={() => router.push('/transaksi')}
-            >
+            <GradientButton onPress={() => router.push('/transaksi')}>
               <IconSymbol name="cart.fill" size={24} color="#FFF" />
               <ThemedText style={styles.quickLabel}>Mulai Menjual</ThemedText>
-            </Pressable>
+            </GradientButton>
           </View>
         </ScrollView>
       )}
@@ -209,18 +216,46 @@ export default function DashboardScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, paddingTop: 24, gap: 16 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   brand: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
   brandIcon: { fontSize: 36, lineHeight: 40 },
-  brandSub: { fontSize: 13, color: Colors.placeholder },
-  cardsRow: { flexDirection: 'row', gap: 10, marginBottom: 4 },
+  brandSub: { fontSize: 13, color: Colors.secondaryLabel },
+  cardsRow: { flexDirection: 'row', gap: 12, marginBottom: 4 },
   statCard: { flex: 1, alignItems: 'center', gap: 2 },
+  iconTile: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   statIcon: { fontSize: 24, lineHeight: 28 },
   statNumber: { fontSize: 20, fontWeight: 'bold', lineHeight: 24 },
-  statLabel: { fontSize: 10, color: Colors.placeholder, textAlign: 'center' },
+  statLabel: { fontSize: 11, color: Colors.secondaryLabel, textAlign: 'center' },
   compHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
+  },
+  revenueCard: {
+    borderRadius: 20,
+    padding: 16,
+    overflow: 'hidden',
+    ...Shadows.md,
+  },
+  revenueDeco1: {
+    position: 'absolute',
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    backgroundColor: Colors.brandLight,
+    opacity: 0.45,
+    top: -90,
+    right: -40,
+  },
+  revenueDeco2: {
+    position: 'absolute',
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    backgroundColor: '#C4B5FD',
+    opacity: 0.35,
+    bottom: -75,
+    left: 90,
   },
   badge: {
     paddingHorizontal: 10,
@@ -235,6 +270,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: '600',
+    color: Colors.secondaryLabel,
     marginBottom: 10,
   },
   chartRow: {
@@ -256,12 +292,12 @@ const styles = StyleSheet.create({
   },
   bar: {
     width: '80%',
-    borderRadius: 4,
+    borderRadius: 6,
     minHeight: 4,
   },
   barLabel: {
-    fontSize: 8,
-    color: Colors.placeholder,
+    fontSize: 10,
+    color: Colors.secondaryLabel,
     textAlign: 'center',
   },
   quickGrid: {
@@ -273,8 +309,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     padding: 18,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: Colors.tint,
+    ...Shadows.sm,
   },
   quickLabel: {
     fontSize: 18,

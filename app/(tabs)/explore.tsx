@@ -166,7 +166,7 @@ export default function ProductsScreen() {
   return (
     <ThemedView style={[styles.container, { paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
       <View style={styles.header}>
-        <ThemedText type="title">Produk</ThemedText>
+        <ThemedText style={styles.largeTitle}>Produk</ThemedText>
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Button title="Kategori" variant="outline" size="sm" onPress={() => { setCatModalVisible(true); loadCategories(db); }} />
           <Button title="+ Tambah" size="sm" onPress={openAdd} />
@@ -178,7 +178,7 @@ export default function ProductsScreen() {
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <Card style={styles.productItem} padding={12}>
+          <Card style={styles.productItem} padding={14}>
             <View style={styles.productRow}>
               {item.image_path ? (
                 <Image source={{ uri: item.image_path }} style={styles.thumb} />
@@ -189,14 +189,14 @@ export default function ProductsScreen() {
               )}
               <View style={styles.productInfo}>
                 <ThemedText type="defaultSemiBold">{item.name}</ThemedText>
-                <ThemedText style={{ color: Colors.placeholder }}>
+                <ThemedText style={{ color: Colors.tint, fontSize: 14, fontWeight: '700' }}>
                   Rp {item.price.toLocaleString()}
                 </ThemedText>
-                <ThemedText style={{ fontSize: 11, color: item.stock > 0 ? Colors.tint : Colors.danger }}>
+                <ThemedText style={{ fontSize: 12, color: item.stock > 0 ? Colors.secondaryLabel : Colors.danger }}>
                   Stok: {item.stock}
                 </ThemedText>
                 {item.sku && (
-                  <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>
+                  <ThemedText style={{ fontSize: 11, color: Colors.secondaryLabel }}>
                     SKU: {item.sku}
                   </ThemedText>
                 )}
@@ -327,8 +327,8 @@ export default function ProductsScreen() {
             <View style={styles.imageSection}>
               <ThemedText style={styles.label}>Foto Produk</ThemedText>
               <Pressable style={styles.imagePickerBtn} onPress={pickImage}>
-                <IconSymbol name="camera.fill" size={28} color="#007AFF" />
-                <ThemedText style={{ color: Colors.placeholder, fontSize: 13 }}>
+                <IconSymbol name="camera.fill" size={28} color={Colors.brand} />
+                <ThemedText style={{ color: Colors.secondaryLabel, fontSize: 13 }}>
                   {imagePath ? 'Ganti Gambar' : 'Pilih dari Galeri'}
                 </ThemedText>
               </Pressable>
@@ -402,29 +402,30 @@ export default function ProductsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
   },
-  list: { paddingBottom: 16, gap: 8 },
+  list: { paddingBottom: 16, gap: 10 },
   productItem: {},
   productRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumb: { width: 48, height: 48, borderRadius: 8 },
+  thumb: { width: 56, height: 56, borderRadius: 12 },
   thumbPlaceholder: {
-    backgroundColor: Colors.borderLight,
+    backgroundColor: Colors.systemGray5,
     alignItems: 'center',
     justifyContent: 'center',
   },
   productInfo: { flex: 1, gap: 4 },
   productActions: { flexDirection: 'row', gap: 8 },
-  iconBtn: { padding: 8 },
+  iconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.systemGray6, alignItems: 'center', justifyContent: 'center' },
   modalOverlay: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.5)',
+    backgroundColor: 'rgba(0,0,0,0.4)',
   },
   modalContent: {
     width: '85%',
@@ -440,6 +441,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
+    backgroundColor: Colors.systemGray5,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -449,15 +451,14 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: Colors.placeholder,
+    color: Colors.secondaryLabel,
   },
   input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 10,
+    borderWidth: 0,
+    borderRadius: 12,
     padding: 12,
     fontSize: 14,
-    backgroundColor: '#fafafa',
+    backgroundColor: Colors.systemGray6,
   },
   categoryPickerRow: {
     flexDirection: 'row',
@@ -466,11 +467,10 @@ const styles = StyleSheet.create({
   },
   categoryOption: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.card,
+    paddingVertical: 8,
+    borderRadius: 12,
+    borderWidth: 0,
+    backgroundColor: Colors.systemGray5,
   },
   categoryOptionActive: {
     backgroundColor: Colors.tint,
@@ -492,11 +492,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     padding: 12,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: Colors.borderLight,
-    borderStyle: 'dashed',
-    backgroundColor: '#fafafa',
+    borderRadius: 12,
+    borderWidth: 0,
+    backgroundColor: Colors.systemGray6,
   },
   previewWrapper: {
     alignItems: 'center',

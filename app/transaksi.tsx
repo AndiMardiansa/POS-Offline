@@ -2,8 +2,10 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { GradientButton } from '@/components/ui/gradient-button';
+import { GradientView } from '@/components/ui/gradient-view';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors, Shadows } from '@/constants/theme';
+import { Colors, Gradients, Shadows } from '@/constants/theme';
 import { useLockOrientation } from '@/hooks/use-orientation';
 import { useProductStore, type Product } from '@/stores/productStore';
 import { useTransactionStore, type CartItem } from '@/stores/transactionStore';
@@ -212,10 +214,25 @@ function Step1View({
     setScannerInput('');
   };
 
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const imageByProductId = new Map(products.map((p) => [p.id, p.image_path]));
+
   return (
     <>
       <View style={styles.leftPanel}>
-        <View style={{ marginBottom: 12 }}>
+        <View style={styles.screenHeader}>
+          <ThemedText style={styles.largeTitle}>Kasir</ThemedText>
+          <View style={styles.headerCart}>
+            <IconSymbol name="cart.fill" size={20} color={Colors.brand} />
+            {cartCount > 0 && (
+              <View style={styles.headerCartBadge}>
+                <ThemedText style={styles.headerCartBadgeText}>{cartCount}</ThemedText>
+              </View>
+            )}
+          </View>
+        </View>
+        <View style={styles.searchBar}>
+          <IconSymbol name="magnifyingglass" size={17} color={Colors.brand} />
           <TextInput
             style={styles.searchInput}
             placeholder="Ketik SKU atau Scan Barcode di sini..."
@@ -229,22 +246,22 @@ function Step1View({
             showSoftInputOnFocus={false}
           />
         </View>
-        <View style={styles.categoryRow}>
+        <View style={styles.categoryTabs}>
           <Pressable
-            style={[styles.categoryChip, selectedCategoryId === null && styles.categoryChipActive]}
+            style={[styles.tab, selectedCategoryId === null && styles.tabActive]}
             onPress={() => onChangeCategory(null)}
           >
-            <ThemedText style={[styles.categoryChipText, selectedCategoryId === null && styles.categoryChipTextActive]}>
+            <ThemedText style={[styles.tabText, selectedCategoryId === null && styles.tabTextActive]}>
               Semua
             </ThemedText>
           </Pressable>
           {categories.map((cat) => (
             <Pressable
               key={cat.id}
-              style={[styles.categoryChip, selectedCategoryId === cat.id && styles.categoryChipActive]}
+              style={[styles.tab, selectedCategoryId === cat.id && styles.tabActive]}
               onPress={() => onChangeCategory(cat.id)}
             >
-              <ThemedText style={[styles.categoryChipText, selectedCategoryId === cat.id && styles.categoryChipTextActive]}>
+              <ThemedText style={[styles.tabText, selectedCategoryId === cat.id && styles.tabTextActive]}>
                 {cat.name}
               </ThemedText>
             </Pressable>
@@ -253,9 +270,9 @@ function Step1View({
         <FlatList
           data={filteredProducts}
           keyExtractor={(item) => item.id.toString()}
-          numColumns={2}
+          numColumns={3}
           contentContainerStyle={styles.productGrid}
-          columnWrapperStyle={{ gap: 8 }}
+          columnWrapperStyle={{ gap: 12 }}
           renderItem={({ item }) => (
             <ProductCard product={item} onPress={() => onAddToCart(item)} />
           )}
@@ -267,8 +284,17 @@ function Step1View({
 
       <View style={styles.rightPanel}>
         <View style={styles.rightHeader}>
-          <ThemedText type="title" style={{ fontSize: 18 }}>Keranjang</ThemedText>
-          <Button title="Selesai Menjual" variant="outline" size="sm" onPress={onDone} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <ThemedText style={styles.cartTitle}>Keranjang</ThemedText>
+            {cartCount > 0 && (
+              <View style={styles.countBadge}>
+                <ThemedText style={styles.countBadgeText}>{cartCount}</ThemedText>
+              </View>
+            )}
+          </View>
+          <Pressable onPress={onDone} hitSlop={8}>
+            <ThemedText style={styles.doneLink}>Selesai Menjual</ThemedText>
+          </Pressable>
         </View>
 
         <FlatList
@@ -276,21 +302,47 @@ function Step1View({
           keyExtractor={(item) => item.product_id.toString()}
           contentContainerStyle={styles.cartList}
           renderItem={({ item }) => (
-            <CartItemRow item={item} onUpdateQty={onUpdateQty} onRemove={onRemove} />
+            <CartItemRow
+              item={item}
+              imageUri={imageByProductId.get(item.product_id)}
+              onUpdateQty={onUpdateQty}
+              onRemove={onRemove}
+            />
           )}
           ListEmptyComponent={
-            <ThemedText style={styles.emptyText}>Keranjang masih kosong</ThemedText>
+            <View style={styles.emptyCartCard}>
+              <IconSymbol name="cart.fill" size={44} color={Colors.disabled} />
+              <ThemedText style={styles.emptyText}>Keranjang masih kosong</ThemedText>
+              <ThemedText style={styles.emptySubtext}>Ketuk produk untuk menambahkan</ThemedText>
+            </View>
           }
         />
 
         <View style={styles.footer}>
-          <View style={styles.totalRow}>
-            <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Total</ThemedText>
-            <ThemedText type="defaultSemiBold" style={{ fontSize: 18, color: Colors.success }}>
+          <GradientView style={styles.totalCard}>
+            <View style={styles.totalDeco1} />
+            <View style={styles.totalDeco2} />
+            <View>
+              <ThemedText style={styles.totalLabel}>Total</ThemedText>
+              <ThemedText style={styles.totalCount}>
+                {cartCount} item
+              </ThemedText>
+            </View>
+            <ThemedText style={styles.totalAmount}>
               Rp {total.toLocaleString()}
             </ThemedText>
-          </View>
-          <Button
+          </GradientView>
+          <GradientView colors={Gradients.brandDark} style={styles.cartPill}>
+            <IconSymbol name="cart.fill" size={18} color="#fff" />
+            <ThemedText style={styles.cartPillText}>
+              {cartCount} Produk Ditambahkan
+            </ThemedText>
+            <View style={{ flex: 1 }} />
+            <ThemedText style={styles.cartPillAmount}>
+              Rp {total.toLocaleString()}
+            </ThemedText>
+          </GradientView>
+          <GradientButton
             title="Lanjutkan ke Pembayaran"
             disabled={cart.length === 0}
             onPress={onNext}
@@ -341,27 +393,27 @@ function Step2View({
       <View style={styles.colSummary}>
         <Pressable onPress={onBack} style={styles.backRow}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <IconSymbol name="chevron.left" size={18} color={Colors.tint} />
-            <ThemedText style={{ color: Colors.tint, fontWeight: '600' }}>Kembali</ThemedText>
+            <IconSymbol name="chevron.left" size={18} color={Colors.brand} />
+            <ThemedText style={{ color: Colors.brand, fontWeight: '600' }}>Kembali</ThemedText>
           </View>
         </Pressable>
 
-        <ThemedText type="subtitle" style={{ marginBottom: 12 }}>Ringkasan Pesanan</ThemedText>
+        <ThemedText style={{ marginBottom: 12, fontSize: 17, fontWeight: '700' }}>Ringkasan Pesanan</ThemedText>
 
         <FlatList
           data={cart}
           keyExtractor={(item) => item.product_id.toString()}
-          contentContainerStyle={{ gap: 6 }}
+          contentContainerStyle={{ gap: 8 }}
           renderItem={({ item }) => (
-            <Card padding={10}>
+            <Card padding={12} style={{ borderRadius: 16 }}>
               <View style={styles.summaryItem}>
                 <View style={{ flex: 1 }}>
-                  <ThemedText type="defaultSemiBold" style={{ fontSize: 12 }}>{item.product_name}</ThemedText>
-                  <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>
+                  <ThemedText type="defaultSemiBold" style={{ fontSize: 13 }}>{item.product_name}</ThemedText>
+                  <ThemedText style={{ fontSize: 12, color: Colors.secondaryLabel }}>
                     {item.quantity}x Rp {item.product_price.toLocaleString()}
                   </ThemedText>
                 </View>
-                <ThemedText type="defaultSemiBold" style={{ fontSize: 12 }}>
+                <ThemedText type="defaultSemiBold" style={{ fontSize: 13 }}>
                   Rp {item.subtotal.toLocaleString()}
                 </ThemedText>
               </View>
@@ -369,10 +421,10 @@ function Step2View({
           )}
         />
 
-        <Card padding={12} style={{ marginTop: 8 }}>
+        <Card padding={14} style={{ marginTop: 8, borderRadius: 16 }}>
           <View style={styles.totalRow}>
             <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Grand Total</ThemedText>
-            <ThemedText type="defaultSemiBold" style={{ fontSize: 18, color: Colors.success }}>
+            <ThemedText type="defaultSemiBold" style={{ fontSize: 20, color: Colors.success }}>
               Rp {total.toLocaleString()}
             </ThemedText>
           </View>
@@ -380,22 +432,22 @@ function Step2View({
       </View>
 
       <View style={styles.colPayment}>
-        <ThemedText type="title" style={{ marginBottom: 16, fontSize: 18 }}>Pembayaran</ThemedText>
+        <ThemedText style={[styles.largeTitle, { marginBottom: 16 }]}>Pembayaran</ThemedText>
 
-        <View style={styles.paymentMethods}>
+        <View style={styles.segmentedControl}>
           <Pressable
-            style={[styles.paymentBtn, paymentMethod === 'tunai' && styles.paymentBtnActive]}
+            style={[styles.segment, paymentMethod === 'tunai' && styles.segmentActive]}
             onPress={() => onChangeMethod('tunai')}
           >
-            <ThemedText style={paymentMethod === 'tunai' ? { color: '#fff', fontWeight: '600' } : {}}>
+            <ThemedText style={[styles.segmentText, paymentMethod === 'tunai' && styles.segmentTextActive]}>
               Tunai
             </ThemedText>
           </Pressable>
           <Pressable
-            style={[styles.paymentBtn, paymentMethod === 'qris' && styles.paymentBtnActive]}
+            style={[styles.segment, paymentMethod === 'qris' && styles.segmentActive]}
             onPress={() => onChangeMethod('qris')}
           >
-            <ThemedText style={paymentMethod === 'qris' ? { color: '#fff', fontWeight: '600' } : {}}>
+            <ThemedText style={[styles.segmentText, paymentMethod === 'qris' && styles.segmentTextActive]}>
               QRIS
             </ThemedText>
           </Pressable>
@@ -403,8 +455,8 @@ function Step2View({
 
         {paymentMethod === 'tunai' ? (
           <>
-            <Card padding={12} style={{ marginVertical: 12 }}>
-              <ThemedText style={{ fontSize: 11, color: Colors.placeholder, marginBottom: 4 }}>
+            <Card padding={14} style={{ marginVertical: 12, borderRadius: 16 }}>
+              <ThemedText style={{ fontSize: 12, color: Colors.secondaryLabel, marginBottom: 4 }}>
                 Jumlah Bayar
               </ThemedText>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end' }}>
@@ -428,8 +480,8 @@ function Step2View({
 
             {paymentAmount.length > 0 && parsedAmount >= total && (
               <View style={styles.changeRow}>
-                <ThemedText style={{ fontWeight: '600', fontSize: 12 }}>Kembalian</ThemedText>
-                <ThemedText style={{ fontWeight: '600', fontSize: 16, color: Colors.success }}>
+                <ThemedText style={{ fontWeight: '600', fontSize: 13 }}>Kembalian</ThemedText>
+                <ThemedText style={{ fontWeight: '700', fontSize: 17, color: Colors.success }}>
                   Rp {change.toLocaleString('id-ID')}
                 </ThemedText>
               </View>
@@ -437,17 +489,16 @@ function Step2View({
           </>
         ) : (
           <View style={styles.qrisInfo}>
-            <IconSymbol name="creditcard.fill" size={48} color="#5856D6" />
-            <ThemedText style={{ textAlign: 'center', color: Colors.placeholder, marginTop: 8 }}>
+            <IconSymbol name="creditcard.fill" size={48} color={Colors.brand} />
+            <ThemedText style={{ textAlign: 'center', color: Colors.secondaryLabel, marginTop: 8 }}>
               Scan QRIS untuk membayar
             </ThemedText>
           </View>
         )}
 
-        <Button
+        <GradientButton
           title="Konfirmasi & Bayar"
           disabled={!canConfirm}
-          variant={canConfirm ? 'primary' : 'secondary'}
           onPress={onConfirm}
         />
       </View>
@@ -461,13 +512,13 @@ function Step2View({
               variant="outline"
               size="sm"
               onPress={() => onSetAmount(total.toString())}
-              style={{ marginTop: 8 }}
+              style={{ marginTop: 10, borderRadius: 16 }}
             />
           </View>
         ) : (
           <View style={styles.qrisPlaceholder}>
-            <IconSymbol name="creditcard.fill" size={64} color="#5856D6" />
-            <ThemedText style={{ textAlign: 'center', color: Colors.placeholder, marginTop: 8, fontSize: 13 }}>
+            <IconSymbol name="creditcard.fill" size={64} color={Colors.brand} />
+            <ThemedText style={{ textAlign: 'center', color: Colors.secondaryLabel, marginTop: 8, fontSize: 13 }}>
               Tampilkan QRIS
             </ThemedText>
           </View>
@@ -528,7 +579,7 @@ function ProductCard({
     <Pressable
       style={({ pressed }) => [
         styles.productCard,
-        pressed && !isOutOfStock && { opacity: 0.85 },
+        pressed && !isOutOfStock && { opacity: 0.85, transform: [{ scale: 0.98 }] },
         isOutOfStock && { opacity: 0.5 }
       ]}
       onPress={isOutOfStock ? undefined : onPress}
@@ -537,32 +588,41 @@ function ProductCard({
         <Image source={{ uri: product.image_path }} style={styles.cardImage} />
       ) : (
         <View style={[styles.cardImage, styles.cardImagePlaceholder]}>
-          <IconSymbol name="photo.fill" size={24} color={Colors.muted} />
+          <IconSymbol name="photo.fill" size={28} color={Colors.muted} />
         </View>
       )}
-      <ThemedText
-        type="defaultSemiBold"
-        numberOfLines={2}
-        style={{ textAlign: 'center', fontSize: 12 }}
-      >
-        {product.name}
-      </ThemedText>
-      <ThemedText style={{ textAlign: 'center', fontSize: 11, color: Colors.tint, fontWeight: '600' }}>
-        Rp {product.price.toLocaleString()}
-      </ThemedText>
-      <ThemedText style={{ textAlign: 'center', fontSize: 10, color: isOutOfStock ? Colors.danger : Colors.placeholder, marginTop: 2 }}>
-        Sisa Stok: {product.stock}
-      </ThemedText>
+      <View style={styles.cardBody}>
+        <ThemedText
+          type="defaultSemiBold"
+          numberOfLines={2}
+          style={{ fontSize: 14, lineHeight: 18 }}
+        >
+          {product.name}
+        </ThemedText>
+        <ThemedText style={{ fontSize: 11, color: isOutOfStock ? Colors.danger : Colors.secondaryLabel }}>
+          {isOutOfStock ? 'Stok habis' : `Stok ${product.stock}`}
+        </ThemedText>
+        <View style={styles.cardPriceRow}>
+          <ThemedText style={{ fontSize: 15, color: Colors.brand, fontWeight: '700' }}>
+            Rp {product.price.toLocaleString()}
+          </ThemedText>
+          <GradientView style={styles.addBadge}>
+            <ThemedText style={styles.addBadgeText}>+</ThemedText>
+          </GradientView>
+        </View>
+      </View>
     </Pressable>
   );
 }
 
 function CartItemRow({
   item,
+  imageUri,
   onUpdateQty,
   onRemove,
 }: {
   item: CartItem;
+  imageUri?: string;
   onUpdateQty: (id: number, qty: number) => void;
   onRemove: (id: number) => void;
 }) {
@@ -582,159 +642,406 @@ function CartItemRow({
   };
 
   return (
-    <Card padding={10} style={{ marginBottom: 6 }}>
+    <View style={styles.cartCard}>
       <View style={styles.cartItem}>
+        {imageUri ? (
+          <Image source={{ uri: imageUri }} style={styles.cartThumb} />
+        ) : (
+          <View style={[styles.cartThumb, styles.cartThumbPlaceholder]}>
+            <IconSymbol name="photo.fill" size={20} color={Colors.muted} />
+          </View>
+        )}
         <View style={styles.cartItemInfo}>
-          <ThemedText type="defaultSemiBold" style={{ fontSize: 12 }}>{item.product_name}</ThemedText>
-          <ThemedText style={{ fontSize: 11 }}>
+          <ThemedText type="defaultSemiBold" style={{ fontSize: 14 }}>{item.product_name}</ThemedText>
+          <ThemedText style={{ fontSize: 12, color: Colors.secondaryLabel }}>
             Rp {item.product_price.toLocaleString()} x {item.quantity}
           </ThemedText>
-          <ThemedText type="defaultSemiBold" style={{ fontSize: 12, color: Colors.tint }}>
+          <ThemedText type="defaultSemiBold" style={{ fontSize: 13, color: Colors.brand }}>
             Rp {item.subtotal.toLocaleString()}
           </ThemedText>
         </View>
         <View style={styles.cartItemActions}>
-          <Pressable
-            style={styles.qtyBtn}
-            onPress={() => onUpdateQty(item.product_id, item.quantity - 1)}
-          >
-            <ThemedText style={{ fontWeight: '700' }}>-</ThemedText>
-          </Pressable>
-          <TextInput
-            style={styles.qtyInput}
-            value={qtyText}
-            onChangeText={setQtyText}
-            onBlur={handleBlur}
-            onSubmitEditing={handleBlur}
-            keyboardType="numeric"
-            selectTextOnFocus
-          />
-          <Pressable
-            style={styles.qtyBtn}
-            onPress={() => onUpdateQty(item.product_id, item.quantity + 1)}
-          >
-            <ThemedText style={{ fontWeight: '700' }}>+</ThemedText>
-          </Pressable>
+          <View style={styles.stepper}>
+            <Pressable
+              style={styles.stepperBtn}
+              onPress={() => onUpdateQty(item.product_id, item.quantity - 1)}
+            >
+              <ThemedText style={styles.stepperBtnText}>−</ThemedText>
+            </Pressable>
+            <TextInput
+              style={styles.qtyInput}
+              value={qtyText}
+              onChangeText={setQtyText}
+              onBlur={handleBlur}
+              onSubmitEditing={handleBlur}
+              keyboardType="numeric"
+              selectTextOnFocus
+            />
+            <Pressable
+              style={styles.stepperBtn}
+              onPress={() => onUpdateQty(item.product_id, item.quantity + 1)}
+            >
+              <ThemedText style={styles.stepperBtnText}>+</ThemedText>
+            </Pressable>
+          </View>
           <Pressable
             style={styles.removeBtn}
             onPress={() => onRemove(item.product_id)}
           >
-            <IconSymbol name="trash.fill" size={20} color={Colors.danger} />
+            <IconSymbol name="trash.fill" size={18} color={Colors.danger} />
           </Pressable>
         </View>
       </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'row', backgroundColor: Colors.background },
+  container: { flex: 1, flexDirection: 'row', backgroundColor: Colors.appBg },
 
   // Step 1
-  leftPanel: { flex: 1, padding: 12 },
-  rightPanel: { flex: 1, padding: 12, borderLeftWidth: 1, borderLeftColor: Colors.borderLight },
+  leftPanel: { flex: 1, padding: 16 },
+  rightPanel: {
+    flex: 1,
+    padding: 16,
+    borderLeftWidth: 1,
+    borderLeftColor: Colors.brandSoft2,
+  },
+  screenHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+  largeTitle: {
+    fontSize: 28,
+    fontWeight: '700',
+    letterSpacing: -0.5,
+    color: Colors.titleDark,
+  },
+  headerCart: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: Colors.brandSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerCartBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: Colors.danger,
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: Colors.appBg,
+  },
+  headerCartBadgeText: {
+    color: '#fff',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  searchBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    paddingHorizontal: 12,
+    height: 44,
+    marginBottom: 12,
+    ...Shadows.sm,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: Colors.text,
+    padding: 0,
+    outlineStyle: 'none',
+  },
+  // Step 2 — tab underline ala Snapsale
+  segmentedControl: {
+    flexDirection: 'row',
+    gap: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+    marginBottom: 14,
+    paddingHorizontal: 4,
+  },
+  segment: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 2,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentActive: {
+    borderBottomColor: Colors.brand,
+  },
+  segmentText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.secondaryLabel,
+  },
+  segmentTextActive: {
+    color: Colors.brand,
+    fontWeight: '700',
+  },
+  // Snapsale underline category tabs
+  categoryTabs: {
+    flexDirection: 'row',
+    gap: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+    marginBottom: 14,
+    paddingHorizontal: 4,
+  },
+  tab: {
+    paddingVertical: 10,
+    paddingHorizontal: 2,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
+  },
+  tabActive: {
+    borderBottomColor: Colors.brand,
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: Colors.secondaryLabel,
+  },
+  tabTextActive: {
+    color: Colors.brand,
+    fontWeight: '700',
+  },
   rightHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 14,
+    paddingHorizontal: 4,
   },
-  searchInput: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 12,
-    fontSize: 13,
-    backgroundColor: Colors.card,
+  cartTitle: {
+    fontSize: 22,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    color: Colors.titleDark,
   },
-  categoryRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    marginBottom: 12,
+  countBadge: {
+    backgroundColor: Colors.brand,
+    borderRadius: 11,
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  categoryChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: Colors.borderLight,
-  },
-  categoryChipActive: {
-    backgroundColor: Colors.tint,
-  },
-  categoryChipText: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: Colors.text,
-  },
-  categoryChipTextActive: {
+  countBadgeText: {
     color: '#fff',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  doneLink: {
+    color: Colors.brand,
+    fontSize: 15,
+    fontWeight: '600',
   },
   productGrid: { paddingBottom: 16 },
   productCard: {
     flex: 1,
-    marginBottom: 8,
-    padding: 10,
-    borderRadius: 14,
-    gap: 6,
-    alignItems: 'center',
+    marginBottom: 12,
+    borderRadius: 20,
     backgroundColor: Colors.card,
+    overflow: 'hidden',
     ...Shadows.sm,
   },
-  cardImage: { width: 64, height: 64, borderRadius: 8 },
+  cardImage: { width: '100%', height: 120 },
   cardImagePlaceholder: {
-    backgroundColor: Colors.borderLight,
+    backgroundColor: Colors.systemGray5,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyText: { textAlign: 'center', marginTop: 20, color: Colors.muted },
-  cartList: { flexGrow: 0 },
-  cartItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: 8,
+  cardBody: {
+    padding: 12,
+    gap: 3,
   },
-  cartItemInfo: { flex: 1, gap: 2 },
-  cartItemActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  qtyBtn: {
+  cardPriceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 4,
+  },
+  addBadge: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: Colors.borderLight,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  addBadgeText: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: '600',
+    lineHeight: 20,
+  },
+  emptyText: { textAlign: 'center', marginTop: 20, color: Colors.muted },
+  emptySubtext: { textAlign: 'center', marginTop: 6, fontSize: 12, color: Colors.secondaryLabel },
+  emptyCartCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    paddingVertical: 40,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+    gap: 2,
+    ...Shadows.sm,
+  },
+  cartList: { gap: 8 },
+  cartCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 18,
+    padding: 12,
+    ...Shadows.sm,
+  },
+  cartItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  cartThumb: { width: 56, height: 56, borderRadius: 12 },
+  cartThumbPlaceholder: {
+    backgroundColor: Colors.systemGray5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cartItemInfo: { flex: 1, gap: 2 },
+  cartItemActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  stepper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.brandSoft,
+    borderRadius: 16,
+    padding: 2,
+  },
+  stepperBtn: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: Colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Shadows.sm,
+  },
+  stepperBtnText: {
+    fontSize: 16,
+    fontWeight: '600',
+    lineHeight: 18,
+    color: Colors.text,
+  },
   qtyInput: {
-    width: 36,
+    width: 34,
     textAlign: 'center',
     fontWeight: '600',
     fontSize: 14,
     padding: 0,
     color: Colors.text,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.borderLight,
   },
   removeBtn: {
     padding: 4,
   },
   footer: { marginTop: 12, gap: 12 },
+  totalCard: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderRadius: 20,
+    padding: 16,
+    overflow: 'hidden',
+    ...Shadows.md,
+  },
+  totalDeco1: {
+    position: 'absolute',
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: Colors.brandLight,
+    opacity: 0.45,
+    top: -75,
+    right: -35,
+  },
+  totalDeco2: {
+    position: 'absolute',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#C4B5FD',
+    opacity: 0.35,
+    bottom: -65,
+    left: 60,
+  },
+  totalLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#EDE9FE',
+  },
+  totalCount: {
+    fontSize: 12,
+    color: '#EDE9FE',
+    marginTop: 2,
+  },
+  totalAmount: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#fff',
+  },
+  cartPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderRadius: 999,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    ...Shadows.md,
+  },
+  cartPillText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  cartPillAmount: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  ctaButton: {
+    borderRadius: 999,
+    paddingVertical: 16,
+  },
 
   // Step 2 — 3 columns
-  colSummary: { flex: 1, padding: 12 },
+  colSummary: { flex: 1, padding: 16 },
   colPayment: {
     flex: 0.9,
-    padding: 12,
+    padding: 16,
     borderLeftWidth: 1,
-    borderLeftColor: Colors.borderLight,
+    borderLeftColor: Colors.brandSoft2,
     justifyContent: 'space-between',
   },
   colNumpad: {
     flex: 0.7,
-    padding: 8,
+    padding: 12,
     borderLeftWidth: 1,
-    borderLeftColor: Colors.borderLight,
+    borderLeftColor: Colors.brandSoft2,
     justifyContent: 'center',
   },
 
@@ -749,16 +1056,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backRow: { marginBottom: 12 },
-
-  paymentMethods: { flexDirection: 'row', gap: 8 },
-  paymentBtn: {
-    flex: 1,
-    padding: 12,
-    borderRadius: 10,
-    backgroundColor: Colors.borderLight,
-    alignItems: 'center',
-  },
-  paymentBtnActive: { backgroundColor: Colors.tint },
 
   amountText: {
     fontSize: 28,
@@ -780,8 +1077,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 12,
-    borderRadius: 8,
+    padding: 14,
+    borderRadius: 16,
     backgroundColor: Colors.successBg,
     marginBottom: 12,
   },
@@ -797,18 +1094,18 @@ const styles = StyleSheet.create({
   },
 
   // Numpad
-  numpad: { gap: 4, padding: 8 },
-  numpadRow: { flexDirection: 'row', gap: 4 },
+  numpad: { gap: 6, padding: 8 },
+  numpadRow: { flexDirection: 'row', gap: 6 },
   numpadKey: {
     flex: 1,
     height: 56,
-    borderRadius: 12,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: Colors.card,
     ...Shadows.sm,
   },
-  numpadKeyPressed: { backgroundColor: '#e8e8e8' },
+  numpadKeyPressed: { backgroundColor: Colors.systemGray5 },
   numpadKeyText: { fontSize: 22, fontWeight: '600' },
 
   // Success

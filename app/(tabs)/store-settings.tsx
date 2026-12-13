@@ -191,13 +191,13 @@ export default function StoreSettingsScreen() {
         </View>
       </Pressable>
 
-      <ThemedText type="title" style={{ marginBottom: 20 }}>Atur Toko</ThemedText>
+      <ThemedText style={[styles.largeTitle, { marginBottom: 20 }]}>Atur Toko</ThemedText>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100, gap: 16 }}>
         {/* Store info card */}
         <Card padding={16} style={{ gap: 16 }}>
           <View style={{ gap: 6 }}>
-            <ThemedText type="defaultSemiBold" style={{ fontSize: 13, color: Colors.placeholder }}>
+            <ThemedText type="defaultSemiBold" style={{ fontSize: 13, color: Colors.secondaryLabel }}>
               Nama Toko
             </ThemedText>
             <TextInput
@@ -210,7 +210,7 @@ export default function StoreSettingsScreen() {
           </View>
 
           <View style={{ gap: 6 }}>
-            <ThemedText type="defaultSemiBold" style={{ fontSize: 13, color: Colors.placeholder }}>
+            <ThemedText type="defaultSemiBold" style={{ fontSize: 13, color: Colors.secondaryLabel }}>
               Jenis Usaha
             </ThemedText>
             <TextInput
@@ -237,16 +237,16 @@ export default function StoreSettingsScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>PIN Owner</ThemedText>
-              <ThemedText style={{ fontSize: 12, color: Colors.placeholder }}>
+              <ThemedText style={{ fontSize: 12, color: Colors.secondaryLabel }}>
                 Proteksi hapus transaksi dari pegawai kasir
               </ThemedText>
             </View>
           </View>
 
           <View style={styles.pinStatus}>
-            <ThemedText style={{ fontSize: 13, color: Colors.placeholder }}>Status</ThemedText>
-            <View style={[styles.pinBadge, { backgroundColor: ownerPin ? '#e8f5e9' : '#fff3e0' }]}>
-              <ThemedText style={{ fontSize: 12, fontWeight: '600', color: ownerPin ? '#2e7d32' : '#e65100' }}>
+            <ThemedText style={{ fontSize: 13, color: Colors.secondaryLabel }}>Status</ThemedText>
+            <View style={[styles.pinBadge, { backgroundColor: ownerPin ? Colors.successBg : Colors.warningBg }]}>
+              <ThemedText style={{ fontSize: 12, fontWeight: '600', color: ownerPin ? Colors.success : Colors.warning }}>
                 {ownerPin ? 'Aktif' : 'Belum Diatur'}
               </ThemedText>
             </View>
@@ -275,7 +275,7 @@ export default function StoreSettingsScreen() {
             </View>
           )}
 
-          <ThemedText style={{ fontSize: 11, color: Colors.muted, lineHeight: 16 }}>
+          <ThemedText style={{ fontSize: 11, color: Colors.secondaryLabel, lineHeight: 16 }}>
             {ownerPin
               ? '🔒 PIN aktif. Pegawai kasir harus memasukkan PIN owner untuk menghapus transaksi.'
               : '⚠️ PIN belum diatur. Siapa saja bisa menghapus transaksi. Atur PIN untuk keamanan.'}
@@ -299,13 +299,14 @@ export default function StoreSettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
   backRow: { marginBottom: 12 },
   input: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: 10,
+    borderWidth: 0,
+    borderRadius: 12,
     padding: 12,
     fontSize: 15,
+    backgroundColor: Colors.systemGray6,
   },
   pinHeader: {
     flexDirection: 'row',

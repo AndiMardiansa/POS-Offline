@@ -28,6 +28,6 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
     gap: 8,
   },
-  title: { fontSize: 15, fontWeight: '600', color: Colors.muted },
-  subtitle: { fontSize: 13, color: Colors.muted },
+  title: { fontSize: 15, fontWeight: '600', color: Colors.text },
+  subtitle: { fontSize: 13, color: Colors.secondaryLabel },
 });

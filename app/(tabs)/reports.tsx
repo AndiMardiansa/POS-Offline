@@ -9,7 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Card } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { useLockOrientation } from '@/hooks/use-orientation';
-import { Colors } from '@/constants/theme';
+import { Colors, Shadows } from '@/constants/theme';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 
 type Period = 'daily' | 'weekly' | 'monthly' | 'custom';
@@ -135,7 +135,7 @@ export default function ReportsScreen() {
 
   return (
     <ThemedView style={[styles.container, { paddingLeft: insets.left + 16, paddingRight: insets.right + 16 }]}>
-      <ThemedText type="title" style={{ marginBottom: 16 }}>Laporan</ThemedText>
+      <ThemedText style={[styles.largeTitle, { marginBottom: 16 }]}>Laporan</ThemedText>
 
       <View style={styles.periodRow}>
         {periods.map((p) => (
@@ -144,7 +144,7 @@ export default function ReportsScreen() {
             style={[styles.periodBtn, period === p.key && styles.periodBtnActive]}
             onPress={() => loadReport(p.key)}
           >
-            <ThemedText style={period === p.key ? { color: '#fff', fontWeight: '600' } : {}}>
+            <ThemedText style={period === p.key ? { fontWeight: '700', color: Colors.brand } : { color: Colors.secondaryLabel }}>
               {p.label}
             </ThemedText>
           </Pressable>
@@ -211,7 +211,7 @@ export default function ReportsScreen() {
                 </ThemedText>
               </View>
               <View style={styles.summaryItem}>
-                <IconSymbol name="list.bullet.clipboard" size={24} color="#007AFF" />
+                <IconSymbol name="list.bullet.clipboard" size={24} color={Colors.brand} />
                 <ThemedText style={styles.summaryLabel}>Transaksi</ThemedText>
                 <ThemedText type="defaultSemiBold" style={styles.summaryValue}>
                   {data.count}x
@@ -248,14 +248,14 @@ export default function ReportsScreen() {
                   <ThemedText type="defaultSemiBold" style={{ fontSize: 12 }}>
                     Rp {item.total.toLocaleString()}
                   </ThemedText>
-                  <ThemedText style={{ fontSize: 11, color: Colors.placeholder }}>
+                  <ThemedText style={{ fontSize: 11, color: Colors.secondaryLabel }}>
                     {item.qty} pcs
                   </ThemedText>
                 </View>
               </View>
             ))}
             {data.topProducts.length === 0 && (
-              <ThemedText style={{ textAlign: 'center', color: Colors.muted, marginTop: 8, fontSize: 12 }}>
+              <ThemedText style={{ textAlign: 'center', color: Colors.secondaryLabel, marginTop: 8, fontSize: 12 }}>
                 Belum ada data penjualan
               </ThemedText>
             )}
@@ -282,7 +282,7 @@ export default function ReportsScreen() {
                     </ThemedText>
                   </View>
                 ))}
-                <ThemedText style={{ fontSize: 11, color: Colors.placeholder, marginTop: 4 }}>
+                <ThemedText style={{ fontSize: 11, color: Colors.secondaryLabel, marginTop: 4 }}>
                   * Jam dengan transaksi tertinggi:{' '}
                   <ThemedText style={{ fontWeight: '600' }}>
                     {String(data.hours.sort((a, b) => b.total - a.total)[0]?.hour).padStart(2, '0')}:00
@@ -290,7 +290,7 @@ export default function ReportsScreen() {
                 </ThemedText>
               </>
             ) : (
-              <ThemedText style={{ textAlign: 'center', color: Colors.muted, marginTop: 8, fontSize: 12 }}>
+              <ThemedText style={{ textAlign: 'center', color: Colors.secondaryLabel, marginTop: 8, fontSize: 12 }}>
                 Belum ada data
               </ThemedText>
             )}
@@ -299,7 +299,7 @@ export default function ReportsScreen() {
           {/* Section 4: Hari Sibuk */}
           <Card style={{ marginBottom: 16 }}>
             <View style={styles.sectionHeader}>
-              <IconSymbol name="calendar" size={20} color="#5856D6" />
+              <IconSymbol name="calendar" size={20} color={Colors.brand} />
               <ThemedText type="defaultSemiBold" style={{ fontSize: 15 }}>Hari Sibuk</ThemedText>
             </View>
             {data.days.length > 0 ? (
@@ -315,7 +315,7 @@ export default function ReportsScreen() {
                     </ThemedText>
                   </View>
                 ))}
-                <ThemedText style={{ fontSize: 11, color: Colors.placeholder, marginTop: 4 }}>
+                <ThemedText style={{ fontSize: 11, color: Colors.secondaryLabel, marginTop: 4 }}>
                   * Hari dengan transaksi tertinggi:{' '}
                   <ThemedText style={{ fontWeight: '600' }}>
                     {data.days.sort((a, b) => b.total - a.total)[0]?.label}
@@ -323,7 +323,7 @@ export default function ReportsScreen() {
                 </ThemedText>
               </>
             ) : (
-              <ThemedText style={{ textAlign: 'center', color: Colors.muted, marginTop: 8, fontSize: 12 }}>
+              <ThemedText style={{ textAlign: 'center', color: Colors.secondaryLabel, marginTop: 8, fontSize: 12 }}>
                 Belum ada data
               </ThemedText>
             )}
@@ -344,16 +344,24 @@ export default function ReportsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
-  periodRow: { flexDirection: 'row', gap: 8, marginBottom: 12 },
+  largeTitle: { fontSize: 28, fontWeight: '700', letterSpacing: -0.5 },
+  periodRow: {
+    flexDirection: 'row',
+    gap: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.borderLight,
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
   periodBtn: {
-    flex: 1,
-    padding: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    paddingVertical: 10,
+    paddingHorizontal: 2,
+    borderBottomWidth: 3,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
     alignItems: 'center',
   },
-  periodBtnActive: { backgroundColor: Colors.tint },
+  periodBtnActive: { borderBottomColor: Colors.brand },
   customDateRow: {
     flexDirection: 'row',
     gap: 8,
@@ -362,13 +370,12 @@ const styles = StyleSheet.create({
   },
   dateBtn: {
     flex: 1,
-    padding: 8,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.card,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 0,
+    backgroundColor: Colors.systemGray6,
   },
-  dateLabel: { fontSize: 10, color: Colors.placeholder },
+  dateLabel: { fontSize: 11, color: Colors.secondaryLabel },
   dateValue: { fontSize: 13, fontWeight: '500', marginTop: 2 },
   sectionHeader: {
     flexDirection: 'row',
@@ -386,7 +393,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  summaryLabel: { fontSize: 10, color: Colors.placeholder, textAlign: 'center' },
+  summaryLabel: { fontSize: 11, color: Colors.secondaryLabel, textAlign: 'center' },
   summaryValue: { fontSize: 13, textAlign: 'center' },
   itemRow: {
     flexDirection: 'row',
@@ -404,7 +411,7 @@ const styles = StyleSheet.create({
   },
   progressBarBg: {
     height: 5,
-    backgroundColor: Colors.borderLight,
+    backgroundColor: Colors.systemGray5,
     borderRadius: 3,
     marginTop: 3,
     overflow: 'hidden',
@@ -424,12 +431,12 @@ const styles = StyleSheet.create({
     width: 36,
     fontSize: 10,
     fontWeight: '600',
-    color: Colors.placeholder,
+    color: Colors.secondaryLabel,
   },
   hourBarBg: {
     flex: 1,
     height: 14,
-    backgroundColor: Colors.borderLight,
+    backgroundColor: Colors.systemGray5,
     borderRadius: 7,
     overflow: 'hidden',
   },
@@ -437,7 +444,6 @@ const styles = StyleSheet.create({
     height: 14,
     backgroundColor: Colors.tint,
     borderRadius: 7,
-    opacity: 0.7,
   },
   hourValue: {
     width: 80,
